@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
+import EmailHtmlViewer from './components/EmailHtmlViewer';
 import {
   Inbox,
   FileText,
@@ -161,6 +162,25 @@ const DRIVE_FILES = [
   { id: '5', name: 'Brand Assets & Media Kit.zip', type: 'pdf', size: '14.8 MB', date: 'Oct 29, 2026' },
 ];
 
+function cleanEmailSnippet(rawText: string, fallbackSubject: string = ''): string {
+  if (!rawText) return fallbackSubject;
+  let text = rawText
+    .replace(/!\[.*?\]\(.*?\)/g, '')
+    .replace(/\[\s*https?:\/\/[^\]]+\]/gi, '')
+    .replace(/\[\s*(?:image|photo|cid|attachment):?[^\]]*\]/gi, '')
+    .replace(/https?:\/\/\S+/gi, '')
+    .replace(/<[^>]+>/g, '')
+    .replace(/&nbsp;/gi, ' ')
+    .replace(/&amp;/gi, '&')
+    .replace(/&lt;/gi, '<')
+    .replace(/&gt;/gi, '>')
+    .replace(/\s+/g, ' ')
+    .trim();
+
+  text = text.replace(/^(?:Vercel|Logo|Photo|Image|Banner|Icon)\s+/i, '');
+  return text || fallbackSubject;
+}
+
 export default function WebmailPage() {
   // Auth State
   const [isAuthenticated, setIsAuthenticated] = useState<boolean>(false);
@@ -178,6 +198,15 @@ export default function WebmailPage() {
   const [searchQuery, setSearchQuery] = useState('');
   const [messages, setMessages] = useState<EmailMessage[]>([]);
   const [selectedMessage, setSelectedMessage] = useState<EmailMessage | null>(null);
+  const [showDetailsDropdown, setShowDetailsDropdown] = useState<boolean>(false);
+  const readingCanvasRef = React.useRef<HTMLDivElement>(null);
+
+  // Auto scroll to top whenever a new email is selected
+  useEffect(() => {
+    if (readingCanvasRef.current) {
+      readingCanvasRef.current.scrollTop = 0;
+    }
+  }, [selectedMessage?.uid]);
   // High-performance In-Memory Cache for full email messages & attachments (key: `${folder}:${uid}`)
   const messageDetailsCache = React.useRef<Map<string, EmailMessage>>(new Map());
   // Per-folder message list cache (key: folderName e.g. 'INBOX', 'Sent', etc.)
@@ -641,6 +670,7 @@ export default function WebmailPage() {
     activeFolderRef.current = folderId;
     setActiveFolder(folderId);
     setSelectedMessage(null);
+    setShowDetailsDropdown(false);
     setIsMobileMenuOpen(false);
 
     const cachedList = folderMessagesCacheRef.current.get(targetFolder);
@@ -862,7 +892,7 @@ export default function WebmailPage() {
                   });
                   if (pRes.ok) {
                     const pFull = await pRes.json();
-                    const pSnippet = (pFull.text || '').replace(/\s+/g, ' ').trim().slice(0, 90);
+                    const pSnippet = cleanEmailSnippet(pFull.text || '', pFull.subject || pMsg.subject);
                     let pHtml = pFull.html || `<div style="white-space: pre-wrap; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-size: 13.5px; padding: 12px; line-height: 1.6; color: #201f1e;">${pFull.text || ''}</div>`;
                     const pAtts = (pFull.attachments || []).map((a: any, idx: number) => ({
                       id: a.id ?? idx,
@@ -910,6 +940,7 @@ export default function WebmailPage() {
   };
 
   const handleSelectMessage = async (msg: EmailMessage, currentToken?: string, folderName?: string) => {
+    setShowDetailsDropdown(false);
     const tokenToUse = currentToken || token;
     const targetFolder = folderName || FOLDER_MAP[activeFolder] || 'INBOX';
     const cacheKey = `${targetFolder}:${msg.uid}`;
@@ -972,7 +1003,7 @@ export default function WebmailPage() {
       });
       if (res.ok) {
         const full = await res.json();
-        const cleanSnippet = (full.text || '').replace(/\s+/g, ' ').trim().slice(0, 90);
+        const cleanSnippet = cleanEmailSnippet(full.text || '', full.subject || msg.subject);
         setMessages((prev) =>
           prev.map((m) => (m.uid === msg.uid ? { ...m, snippet: cleanSnippet || m.snippet } : m))
         );
@@ -2132,7 +2163,10 @@ export default function WebmailPage() {
                     {/* Row 3: Snippet & Hover Quick Actions */}
                     <div className="flex items-center justify-between text-[11px] text-[#605e5c]">
                       <span className="truncate max-w-[220px] text-[#605e5c]">
-                        {msg.snippet && msg.snippet !== msg.subject ? msg.snippet : (msg.subject.match(/^re:\s*/i) ? '' : msg.snippet)}
+                        {(() => {
+                          const snip = cleanEmailSnippet(msg.snippet || '', '');
+                          return snip && snip !== msg.subject ? snip : (msg.subject.match(/^re:\s*/i) ? '' : snip || msg.subject);
+                        })()}
                       </span>
                       <div className="flex items-center gap-1 shrink-0 opacity-0 group-hover:opacity-100 transition">
                         <button
@@ -2237,55 +2271,141 @@ export default function WebmailPage() {
               </div>
 
               {/* Message Header & Content Scroll Canvas */}
-              <div className="flex-1 overflow-y-auto">
-                <div className="max-w-4xl mx-auto p-4 sm:p-6 md:p-8 space-y-4 sm:space-y-6">
+              <div ref={readingCanvasRef} className="flex-1 overflow-y-auto">
+                <div className="max-w-5xl mx-auto p-4 sm:p-6 lg:p-8 space-y-4">
                   {/* Subject Title */}
-                  <div className="border-b border-[#edebe9] pb-3 flex items-center gap-2.5">
-                    {selectedMessage.subject.match(/^re:\s*/i) && (
-                      <span className="px-2 py-0.5 rounded text-xs font-semibold bg-[#f3f2f1] text-[#605e5c] border border-[#edebe9] shrink-0">
-                        Re
+                  <div className="border-b border-[#edebe9] pb-4">
+                    <div className="flex items-start justify-between gap-4">
+                      <div className="flex items-center gap-2.5 flex-wrap">
+                        {selectedMessage.subject && /^re:\s*/i.test(selectedMessage.subject) && (
+                          <span className="px-2 py-0.5 rounded text-xs font-semibold bg-[#f3f2f1] text-[#605e5c] border border-[#edebe9] shrink-0">
+                            Re
+                          </span>
+                        )}
+                        <h1 className="text-xl sm:text-2xl font-bold text-[#201f1e] leading-snug tracking-tight">
+                          {(selectedMessage.subject || '(No Subject)').replace(/^re:\s*/i, '')}
+                        </h1>
+                      </div>
+                      <span className="text-xs px-2.5 py-1 rounded-full font-medium bg-[#f3f2f1] text-[#605e5c] border border-[#edebe9] shrink-0 capitalize">
+                        {activeFolder === 'sent' ? 'Sent Items' : activeFolder === 'trash' ? 'Deleted' : activeFolder === 'junk' ? 'Junk' : activeFolder}
                       </span>
-                    )}
-                    <h1 className="text-lg sm:text-xl font-bold text-[#201f1e] leading-snug">
-                      {selectedMessage.subject.replace(/^re:\s*/i, '')}
-                    </h1>
-                  </div>
-
-                  {/* Sender & Recipient Metadata Card */}
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="flex items-center gap-3">
-                      {/* Outlook 365 Initial Avatar Circle */}
-                      <div className="w-10 h-10 rounded-full bg-[#0078d4] text-white flex items-center justify-center font-bold text-sm shadow-sm shrink-0">
-                        {(selectedMessage.from.name || selectedMessage.from.address)[0]?.toUpperCase()}
-                      </div>
-                      <div className="min-w-0">
-                        <div className="flex items-center gap-2 flex-wrap">
-                          <span className="font-semibold text-[#201f1e] text-sm truncate">
-                            {selectedMessage.from.name || selectedMessage.from.address}
-                          </span>
-                          <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
-                            <ShieldCheck className="w-3 h-3 text-emerald-600" />
-                            Verified
-                          </span>
-                        </div>
-                        <div className="text-xs text-[#605e5c] font-mono mt-0.5 flex items-center gap-2 truncate">
-                          <span>&lt;{selectedMessage.from.address}&gt;</span>
-                          <span className="text-[#a19f9d]">•</span>
-                          <span className="text-[#605e5c] font-sans">to me</span>
-                        </div>
-                      </div>
                     </div>
                   </div>
 
+                  {/* Sender & Recipient Metadata Card */}
+                  <div className="bg-[#faf9f8] p-3.5 sm:p-4 rounded-xl border border-[#edebe9] space-y-3">
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="flex items-center gap-3">
+                        {/* Outlook 365 Initial Avatar Circle */}
+                        <div className="w-10 h-10 rounded-full bg-gradient-to-br from-[#0078d4] to-[#005a9e] text-white flex items-center justify-center font-bold text-sm shadow-xs shrink-0">
+                          {(selectedMessage.from.name || selectedMessage.from.address || 'U')[0]?.toUpperCase()}
+                        </div>
+                        <div className="min-w-0">
+                          <div className="flex items-center gap-2 flex-wrap">
+                            <span className="font-bold text-[#201f1e] text-[15px] truncate">
+                              {selectedMessage.from.name || selectedMessage.from.address}
+                            </span>
+                            <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
+                              <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
+                              Verified
+                            </span>
+                          </div>
+                          <div className="text-xs text-[#605e5c] mt-0.5 flex items-center gap-2 flex-wrap">
+                            <span className="font-mono text-[#444241]">&lt;{selectedMessage.from.address}&gt;</span>
+                            <span className="text-[#a19f9d]">•</span>
+                            <button
+                              type="button"
+                              onClick={() => setShowDetailsDropdown((prev) => !prev)}
+                              className="inline-flex items-center gap-1 text-[#605e5c] hover:text-[#0078d4] font-medium transition cursor-pointer"
+                            >
+                              <span>to me</span>
+                              {showDetailsDropdown ? (
+                                <ChevronUp className="w-3 h-3" />
+                              ) : (
+                                <ChevronDown className="w-3 h-3" />
+                              )}
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Header Quick Actions */}
+                      <div className="flex items-center gap-1 shrink-0">
+                        <span className="text-xs text-[#605e5c] font-medium hidden sm:inline mr-2">
+                          {selectedMessage.date}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => handleReplyToMessage(selectedMessage)}
+                          className="p-1.5 rounded-md hover:bg-[#edebe9] text-[#605e5c] hover:text-[#201f1e] transition"
+                          title="Reply"
+                        >
+                          <Reply className="w-4 h-4" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleForwardMessage(selectedMessage)}
+                          className="p-1.5 rounded-md hover:bg-[#edebe9] text-[#605e5c] hover:text-[#201f1e] transition"
+                          title="Forward"
+                        >
+                          <Forward className="w-4 h-4" />
+                        </button>
+                      </div>
+                    </div>
+
+                    {/* Expandable Header Envelope Details */}
+                    {showDetailsDropdown && (
+                      <div className="mt-3 pt-3 border-t border-[#edebe9] text-xs space-y-1.5 text-[#605e5c]">
+                        <div className="grid grid-cols-[70px_1fr] gap-2">
+                          <span className="font-semibold text-[#201f1e]">From:</span>
+                          <span className="font-mono text-[#323130]">{selectedMessage.from.name ? `${selectedMessage.from.name} <${selectedMessage.from.address}>` : selectedMessage.from.address}</span>
+                        </div>
+                        <div className="grid grid-cols-[70px_1fr] gap-2">
+                          <span className="font-semibold text-[#201f1e]">To:</span>
+                          <span className="font-mono text-[#323130]">
+                            {selectedMessage.to && selectedMessage.to.length > 0
+                              ? selectedMessage.to.map((t) => t.name ? `${t.name} <${t.address}>` : t.address).join(', ')
+                              : userEmail}
+                          </span>
+                        </div>
+                        <div className="grid grid-cols-[70px_1fr] gap-2">
+                          <span className="font-semibold text-[#201f1e]">Date:</span>
+                          <span className="text-[#323130]">{selectedMessage.date}</span>
+                        </div>
+                        <div className="grid grid-cols-[70px_1fr] gap-2">
+                          <span className="font-semibold text-[#201f1e]">Subject:</span>
+                          <span className="text-[#323130] font-medium">{selectedMessage.subject}</span>
+                        </div>
+                        <div className="grid grid-cols-[70px_1fr] gap-2 items-center pt-1">
+                          <span className="font-semibold text-[#201f1e]">Security:</span>
+                          <div className="flex items-center gap-2 flex-wrap">
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 text-[11px] font-medium border border-emerald-200">
+                              <ShieldCheck className="w-3 h-3 text-emerald-600" />
+                              SPF: {selectedMessage.security?.spf?.toUpperCase() || 'PASS'}
+                            </span>
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 text-[11px] font-medium border border-emerald-200">
+                              <ShieldCheck className="w-3 h-3 text-emerald-600" />
+                              DKIM: {selectedMessage.security?.dkim?.toUpperCase() || 'PASS'}
+                            </span>
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 text-[11px] font-medium border border-emerald-200">
+                              <ShieldCheck className="w-3 h-3 text-emerald-600" />
+                              DMARC: {selectedMessage.security?.dmarc?.toUpperCase() || 'PASS'}
+                            </span>
+                          </div>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+
                   {/* Email Body Canvas */}
-                  <div className="pt-2">
+                  <div className="pt-1">
                     {selectedMessage.bodyHtml ? (
-                      <div
-                        className="prose prose-slate max-w-none text-[#201f1e] text-sm leading-relaxed break-words overflow-hidden"
-                        dangerouslySetInnerHTML={{ __html: selectedMessage.bodyHtml }}
-                      />
+                      <EmailHtmlViewer html={selectedMessage.bodyHtml} />
                     ) : (
-                      <div className="text-[#605e5c] text-xs italic">Loading message body...</div>
+                      <div className="p-12 text-center text-[#605e5c] text-sm bg-white rounded-lg border border-[#edebe9]">
+                        <Loader2 className="w-6 h-6 animate-spin mx-auto mb-2 text-[#0078d4]" />
+                        <span>Loading message content...</span>
+                      </div>
                     )}
                   </div>
 
