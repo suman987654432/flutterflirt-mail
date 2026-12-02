@@ -88,6 +88,14 @@ export default function AdminConsolePage() {
   const [clients, setClients] = useState<any[]>([]);
   const [aliases, setAliases] = useState<any[]>([]);
   const [serverHealth, setServerHealth] = useState<any>(null);
+  const [toast, setToast] = useState<{ message: string; type: 'error' | 'success' } | null>(null);
+
+  const showToast = (message: string, type: 'error' | 'success' = 'error') => {
+    setToast({ message, type });
+    setTimeout(() => {
+      setToast((prev) => (prev?.message === message ? null : prev));
+    }, 5000);
+  };
 
   const API_BASE = '';
 
@@ -117,9 +125,6 @@ export default function AdminConsolePage() {
       localStorage.setItem('ffmail_admin_token', data.token);
       localStorage.setItem('ffmail_admin_email', data.user.email);
       localStorage.setItem('ffmail_admin_role', data.user.role || 'superadmin');
-      // Sync Webmail session so user stays on the same account
-      localStorage.setItem('ffmail_token', data.token);
-      localStorage.setItem('ffmail_user_email', data.user.email);
       setCurrentAdminEmail(data.user.email);
       setAdminRole(data.user.role || 'superadmin');
       setIsAdminAuth(true);
@@ -146,7 +151,22 @@ export default function AdminConsolePage() {
   const navigateToWebmail = (e?: React.MouseEvent) => {
     if (e) e.preventDefault();
     const activeToken = localStorage.getItem('ffmail_admin_token');
-    const activeEmail = currentAdminEmail || localStorage.getItem('ffmail_admin_email');
+    const activeEmail = (currentAdminEmail || localStorage.getItem('ffmail_admin_email') || '').toLowerCase().trim();
+    const emailDomain = activeEmail.split('@')[1] || '';
+
+    const domainExists = domains.some((d) => (d.name || '').toLowerCase() === emailDomain);
+    const mailboxExists = users.some((u) => (u.email || '').toLowerCase() === activeEmail);
+
+    if (!domainExists || !mailboxExists) {
+      showToast(
+        !domainExists
+          ? `Domain "${emailDomain}" is not added in Domains yet. Add the domain & create a mailbox first.`
+          : `Mailbox "${activeEmail}" does not exist in Users. Create a mailbox for this account first.`,
+        'error'
+      );
+      return;
+    }
+
     if (activeToken && activeEmail) {
       localStorage.setItem('ffmail_token', activeToken);
       localStorage.setItem('ffmail_user_email', activeEmail);
@@ -1773,6 +1793,28 @@ export default function AdminConsolePage() {
               </button>
             </div>
           </div>
+        </div>
+      )}
+
+      {/* Toast Notification */}
+      {toast && (
+        <div
+          className={`fixed top-5 right-5 z-[100] max-w-md flex items-start gap-3 px-4 py-3 rounded-xl border shadow-2xl text-xs font-medium transition-all ${
+            toast.type === 'error'
+              ? 'bg-rose-950/95 border-rose-500/40 text-rose-100'
+              : 'bg-emerald-950/95 border-emerald-500/40 text-emerald-100'
+          }`}
+        >
+          <AlertTriangle className={`w-4 h-4 shrink-0 mt-0.5 ${toast.type === 'error' ? 'text-rose-400' : 'text-emerald-400'}`} />
+          <span className="flex-1 leading-relaxed">{toast.message}</span>
+          <button
+            type="button"
+            onClick={() => setToast(null)}
+            className="text-slate-400 hover:text-white shrink-0"
+            aria-label="Close notification"
+          >
+            <X className="w-3.5 h-3.5" />
+          </button>
         </div>
       )}
     </div>
