@@ -1,6 +1,6 @@
 /** @type {import('next').NextConfig} */
 const isVercel = process.env.VERCEL === '1';
-const isDocker = process.env.IS_DOCKER === '1';
+const isDocker = process.env.IS_DOCKER === 'true' || process.env.IS_DOCKER === '1';
 const nextConfig = {
 	reactStrictMode: true,
 	// 'standalone' is for Docker only — Vercel manages its own output
