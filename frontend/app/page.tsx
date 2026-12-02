@@ -1,4770 +1,2737 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import Link from 'next/link';
-import EmailHtmlViewer from './components/EmailHtmlViewer';
+import * as Accordion from '@radix-ui/react-accordion';
 import {
-  Inbox,
-  FileText,
-  Send,
-  Archive,
-  AlertOctagon,
-  Trash2,
-  Folder,
-  Search,
-  Plus,
-  Paperclip,
-  Flag,
-  Reply,
-  Forward,
   Mail,
   ShieldCheck,
-  ShieldAlert,
-  HardDrive,
-  CheckCircle,
-  X,
-  ExternalLink,
-  ChevronLeft,
-  ArrowRight,
-  Menu,
-  Settings,
-  LogOut,
-  User,
+  Server,
   Lock,
-  RefreshCw,
-  Loader2,
-  Calendar,
+  Globe,
   Users,
-  Grid,
+  HardDrive,
+  ArrowRight,
+  ArrowLeft,
+  Search,
+  FileText,
+  Inbox,
+  Send,
+  Trash2,
+  Check,
+  X,
+  Menu,
   ChevronDown,
-  CornerUpLeft,
-  CornerUpRight,
-  Filter,
-  CheckSquare,
-  Bell,
-  HelpCircle,
-  MoreHorizontal,
   ChevronRight,
-  Minus,
-  Maximize2,
-  Minimize2,
+  Smartphone,
+  Shield,
+  Terminal,
   Bold,
   Italic,
-  Underline,
-  Strikethrough,
-  AlignLeft,
-  AlignCenter,
-  AlignRight,
-  AlignJustify,
-  List,
-  ListOrdered,
-  Quote,
-  Link2,
-  Smile,
-  Image,
-  PenTool,
-  MoreVertical,
-  RemoveFormatting,
-  Type,
-  Pencil,
-  Palette,
-  Download,
-  File,
-  Star,
-  Check,
+  Link as LinkIcon,
+  Image as ImageIcon,
   Clock,
-  Sparkles,
   Database,
-  ChevronUp,
-  AlertCircle,
+  EyeOff,
+  Zap,
   CheckCircle2,
-  Tag,
+  XCircle,
+  MessageSquare,
+  Headphones,
+  Play,
+  RotateCcw,
+  Activity,
+  Calendar,
+  CheckSquare,
+  Bookmark,
+  RefreshCw,
+  Award,
+  Layers,
+  AtSign,
+  KeyRound,
+  Sliders,
+  Star,
+  PlayCircle,
+  Building2,
+  Rocket,
+  Store,
+  Share2,
+  Plus,
+  Paperclip,
+  TrendingUp,
+  CreditCard,
+  UserCheck,
 } from 'lucide-react';
 
-interface EmailMessage {
-  uid: number;
-  subject: string;
-  from: { name?: string; address: string };
-  to: { name?: string; address: string }[];
-  date: string;
-  unread: boolean;
-  flagged: boolean;
-  hasAttachment: boolean;
-  snippet: string;
-  bodyHtml: string;
-  security: {
-    spf: 'pass' | 'fail' | 'none';
-    dkim: 'pass' | 'fail' | 'none';
-    dmarc: 'pass' | 'fail' | 'none';
-  };
-  attachments?: {
-    id?: number;
-    filename: string;
-    size: string;
-    contentType?: string;
-    dataUrl?: string;
-    downloadUrl?: string;
-    isInline?: boolean;
-  }[];
-}
-
-interface UserTask {
-  id: string;
-  userId?: string;
-  userEmail?: string;
-  title: string;
-  completed: boolean;
-  important: boolean;
-  dueDate?: string;
-  priority?: 'high' | 'medium' | 'low';
-  notes?: string;
-  createdAt: string;
-  sourceEmailUid?: number;
-  sourceEmailSubject?: string;
-}
-
-// Google Docs / Outlook style palette constants (Exact match to user's design)
-const PALETTE_GRAYSCALE = [
-  '#000000',
-  '#434343',
-  '#666666',
-  '#999999',
-  '#b7b7b7',
-  '#cccccc',
-  '#efefef',
+/* ─── Plan Feature Lists ─── */
+const BASIC_FEATURES = [
+  '1 Custom Domain Integration',
+  '5 Business Mailboxes Included',
+  '10 GB Storage per Mailbox',
+  'High-Speed Webmail & IMAP/SMTP',
+  'Standard Spam Protection',
+  'Guided SPF & DKIM DNS Setup',
 ];
 
-const PALETTE_HUES = [
-  '#ff0000',
-  '#ff9900',
-  '#ffff00',
-  '#00ff00',
-  '#00ffff',
-  '#0000ff',
-  '#9900ff',
-  '#ff00ff',
+const CUSTOM_FEATURES = [
+  'Unlimited Custom Domains',
+  'Custom Mailbox Capacity (25+ Users)',
+  '50 GB+ Storage per Mailbox',
+  'Centralized Admin Console & Scoping',
+  'Advanced Rspamd & Automated DMARC',
+  'White-Glove Migration & 24/7 Priority SLA',
 ];
 
-const PALETTE_MATRIX = [
-  ['#f4cccc', '#fce5cd', '#fff2cc', '#d9ead3', '#d0e0e3', '#cfe2f3', '#d9d2e9', '#ead1dc'],
-  ['#ea9999', '#f9cb9c', '#ffe599', '#b6d7a8', '#a2c4c9', '#9fc5e8', '#b4a7d6', '#d5a6bd'],
-  ['#e06666', '#f6b26b', '#ffd966', '#93c47d', '#76a5af', '#6fa8dc', '#8e7cc3', '#c27ba0'],
-  ['#cc0000', '#e69138', '#f1c232', '#6aa84f', '#45818e', '#3d85c6', '#674ea7', '#a64d79'],
-  ['#990000', '#b45f06', '#bf9000', '#38761d', '#134f5c', '#0b5394', '#351c75', '#741b47'],
-  ['#660000', '#783f04', '#7f6000', '#274e13', '#0c343d', '#073763', '#20124d', '#4c1130'],
+/* ─── FAQ List (Top 5 Focused Questions) ─── */
+const FAQS = [
+  {
+    q: 'What is FlutterFlirt Mail and how is it sovereign?',
+    a: 'FlutterFlirt Mail is a dedicated business email hosting platform developed by FlutterFlirt Private Limited. Unlike public shared mail services, it operates on high-performance NVMe infrastructure with strict tenant isolation, zero ad surveillance, and 100% data ownership.',
+  },
+  {
+    q: 'Can I keep my existing business domain and registrar?',
+    a: 'Yes, absolutely. You do not need to transfer your domain registration. Keep your domain with Cloudflare, GoDaddy, Namecheap, or any provider, and simply copy the verified DNS records (MX, SPF, 2048-bit DKIM, and DMARC).',
+  },
+  {
+    q: 'Can our team access emails on iPhone, Android, and Outlook?',
+    a: 'Yes. FlutterFlirt Mail provides a blazing-fast responsive browser Webmail interface, as well as standard encrypted IMAP (port 993 SSL/TLS) and SMTP (port 587 STARTTLS) sync for Apple Mail, Outlook, and mobile apps.',
+  },
+  {
+    q: 'How do I provision and manage employee mailboxes?',
+    a: 'Through the Centralized Admin Console, an administrator can create employee mailboxes with one click, assign storage quotas, configure forwarding aliases (like sales@ or support@), and enforce enterprise password security.',
+  },
+  {
+    q: 'How quickly can our business get started?',
+    a: 'In under 10 minutes. Simply submit the setup request form below or choose your mailbox plan. Our team will verify your domain DNS records and help you get your business mail live without downtime.',
+  },
 ];
 
-const DRIVE_FILES = [
-  { id: '1', name: 'Q4 Business Strategy & Review.pdf', type: 'pdf', size: '2.4 MB', date: 'Nov 15, 2026' },
-  { id: '2', name: 'FlutterFlirt Mail System Architecture.docx', type: 'doc', size: '840 KB', date: 'Nov 12, 2026' },
-  { id: '3', name: 'Company Presentation Deck.pptx', type: 'slide', size: '5.1 MB', date: 'Nov 10, 2026' },
-  { id: '4', name: 'Financial Model 2026-27.xlsx', type: 'sheet', size: '1.2 MB', date: 'Nov 08, 2026' },
-  { id: '5', name: 'Brand Assets & Media Kit.zip', type: 'pdf', size: '14.8 MB', date: 'Oct 29, 2026' },
-];
+export default function LandingPage() {
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [billingCycle, setBillingCycle] = useState<'monthly' | 'annual'>('monthly');
+  const [openFaq, setOpenFaq] = useState<number | null>(0);
 
-function cleanEmailSnippet(rawText: string, fallbackSubject: string = ''): string {
-  if (!rawText) return fallbackSubject;
-  let text = rawText
-    .replace(/!\[.*?\]\(.*?\)/g, '')
-    .replace(/\[\s*https?:\/\/[^\]]+\]/gi, '')
-    .replace(/\[\s*(?:image|photo|cid|attachment):?[^\]]*\]/gi, '')
-    .replace(/https?:\/\/\S+/gi, '')
-    .replace(/<[^>]+>/g, '')
-    .replace(/&nbsp;/gi, ' ')
-    .replace(/&amp;/gi, '&')
-    .replace(/&lt;/gi, '<')
-    .replace(/&gt;/gi, '>')
-    .replace(/\s+/g, ' ')
-    .trim();
-
-  text = text.replace(/^(?:Vercel|Logo|Photo|Image|Banner|Icon)\s+/i, '');
-  return text || fallbackSubject;
-}
-
-export default function WebmailPage() {
-  // Auth State
-  const [isAuthenticated, setIsAuthenticated] = useState<boolean>(false);
-  const [token, setToken] = useState<string>('');
-  const [userEmail, setUserEmail] = useState<string>('');
-  const [loginEmail, setLoginEmail] = useState<string>('');
-  const [loginPassword, setLoginPassword] = useState<string>('');
-  const [loginLoading, setLoginLoading] = useState<boolean>(false);
-  const [loginError, setLoginError] = useState<string>('');
-  const [isInitializing, setIsInitializing] = useState<boolean>(true);
-
-  // Mail View State
-  const [activeFolder, setActiveFolder] = useState('inbox');
-  const [filterTab, setFilterTab] = useState<'all' | 'unread' | 'flagged'>('all');
-  const [searchQuery, setSearchQuery] = useState('');
-  const [messages, setMessages] = useState<EmailMessage[]>([]);
-  const [selectedMessage, setSelectedMessage] = useState<EmailMessage | null>(null);
-  const [showDetailsDropdown, setShowDetailsDropdown] = useState<boolean>(false);
-  const readingCanvasRef = React.useRef<HTMLDivElement>(null);
-
-  // Auto scroll to top whenever a new email is selected
-  useEffect(() => {
-    if (readingCanvasRef.current) {
-      readingCanvasRef.current.scrollTop = 0;
-    }
-  }, [selectedMessage?.uid]);
-  // High-performance In-Memory Cache for full email messages & attachments (key: `${folder}:${uid}`)
-  const messageDetailsCache = React.useRef<Map<string, EmailMessage>>(new Map());
-  // Per-folder message list cache (key: folderName e.g. 'INBOX', 'Sent', etc.)
-  const folderMessagesCacheRef = React.useRef<Map<string, EmailMessage[]>>(new Map());
-  // Live Active Folder Ref & Incrementing Request ID (Prevents React stale closures and async race conditions)
-  const activeFolderRef = React.useRef<string>(activeFolder);
-  activeFolderRef.current = activeFolder;
-  const folderRequestIdRef = React.useRef<number>(0);
-  // Real folder counts (unread & total) for each folder
-  const [folderCounts, setFolderCounts] = useState<{ [key: string]: { unread: number; total: number } }>({
-    inbox: { unread: 0, total: 0 },
-    sent: { unread: 0, total: 0 },
-    drafts: { unread: 0, total: 0 },
-    archive: { unread: 0, total: 0 },
-    junk: { unread: 0, total: 0 },
-    trash: { unread: 0, total: 0 },
+  // Inbound Lead Form State (dispatches to sumanqaj9876@gmail.com)
+  const [leadForm, setLeadForm] = useState({
+    name: '',
+    email: '',
+    domain: '',
+    phone: '',
+    mailboxCount: 'Basic Yearly (1 - 5 Mailboxes) • ₹999/yr',
+    message: '',
   });
-  const [isLoadingMessages, setIsLoadingMessages] = useState(false);
-  const [isComposeOpen, setIsComposeOpen] = useState(false);
-  const [isProfileOpen, setIsProfileOpen] = useState(false);
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-  const [isMobileSearchActive, setIsMobileSearchActive] = useState(false);
+  const [leadLoading, setLeadLoading] = useState(false);
+  const [leadSubmitted, setLeadSubmitted] = useState(false);
+  const [leadError, setLeadError] = useState<string | null>(null);
 
-  // Compose State (Modern Rich Floating Window)
-  const [composeFrom, setComposeFrom] = useState('admin@codeaddabot.in');
-  const [composeTo, setComposeTo] = useState('');
-  const [composeCc, setComposeCc] = useState('');
-  const [composeBcc, setComposeBcc] = useState('');
-  const [showCc, setShowCc] = useState(false);
-  const [showBcc, setShowBcc] = useState(false);
-  const [composeSubject, setComposeSubject] = useState('');
-  const [composeBody, setComposeBody] = useState('');
-  const [composeSentToast, setComposeSentToast] = useState(false);
-  const [isSending, setIsSending] = useState(false);
-  const [composeWindowMode, setComposeWindowMode] = useState<'normal' | 'minimized' | 'fullscreen'>('normal');
-  const [showFormatBar, setShowFormatBar] = useState(true);
-  const [showEmojiPicker, setShowEmojiPicker] = useState(false);
-  const [attachments, setAttachments] = useState<{ file?: File; name: string; size: string }[]>([]);
-  const editorRef = React.useRef<HTMLDivElement>(null);
-  const fileInputRef = React.useRef<HTMLInputElement>(null);
-  const [showColorPicker, setShowColorPicker] = useState(false);
-  const [showHighlightPicker, setShowHighlightPicker] = useState(false);
-  const [currentTextColor, setCurrentTextColor] = useState('#d93025');
-  const [currentBgColor, setCurrentBgColor] = useState('#ffff00');
-  const customColorInputRef = React.useRef<HTMLInputElement>(null);
-
-  // Universal Toast Notification (Replaces window.alert completely)
-  const [toast, setToast] = useState<{ message: string; type: 'success' | 'error' | 'info' } | null>(null);
-  const showToast = (message: string, type: 'success' | 'error' | 'info' = 'info') => {
-    setToast({ message, type });
-    setTimeout(() => {
-      setToast((prev) => (prev?.message === message ? null : prev));
-    }, 4000);
-  };
-
-  // 1. Insert Link Modal State
-  const [showLinkModal, setShowLinkModal] = useState(false);
-  const [linkText, setLinkText] = useState('');
-  const [linkUrl, setLinkUrl] = useState('');
-
-  // 2. Insert Photo Modal State (Upload & URL)
-  const [showPhotoModal, setShowPhotoModal] = useState(false);
-  const [photoTab, setPhotoTab] = useState<'upload' | 'url'>('upload');
-  const [photoUrl, setPhotoUrl] = useState('');
-  const [photoPreview, setPhotoPreview] = useState<string | null>(null);
-  const [photoFile, setPhotoFile] = useState<File | null>(null);
-  const imageInputRef = React.useRef<HTMLInputElement>(null);
-
-  // 3. Google Drive Modal State
-  const [showDriveModal, setShowDriveModal] = useState(false);
-  const [driveSearch, setDriveSearch] = useState('');
-  const [selectedDriveFile, setSelectedDriveFile] = useState<string | null>(null);
-
-  // 4. Confidential Mode State
-  const [showConfidentialModal, setShowConfidentialModal] = useState(false);
-  const [isConfidential, setIsConfidential] = useState(false);
-  const [confidentialExpiry, setConfidentialExpiry] = useState('1 week');
-  const [confidentialPasscode, setConfidentialPasscode] = useState<'none' | 'sms'>('none');
-
-  // 5. Signature State
-  const [showSignatureMenu, setShowSignatureMenu] = useState(false);
-  const [showSignatureModal, setShowSignatureModal] = useState(false);
-  const [savedSignature, setSavedSignature] = useState('');
-  const [customSignatureInput, setCustomSignatureInput] = useState('');
-
-  // 6. Schedule Send & More Menus
-  const [showScheduleMenu, setShowScheduleMenu] = useState(false);
-  const [showMoreMenu, setShowMoreMenu] = useState(false);
-
-  // 7. Coming Soon Modal State (Calendar, Groups & Contacts)
-  const [comingSoonModal, setComingSoonModal] = useState<{
-    isOpen: boolean;
-    title: string;
-    subtitle: string;
-    icon: 'calendar' | 'users' | 'todo';
-    phase: string;
-    features: string[];
-  } | null>(null);
-
-  // 8. Real Functional To-Do & Tasks State (PostgreSQL Backed with Strict User Isolation)
-  const [isTaskPanelOpen, setIsTaskPanelOpen] = useState(false);
-  const [tasks, setTasks] = useState<UserTask[]>([]);
-  const [isTasksLoading, setIsTasksLoading] = useState(false);
-  const [newTaskTitle, setNewTaskTitle] = useState('');
-  const [newTaskDueDate, setNewTaskDueDate] = useState<'today' | 'tomorrow' | 'none'>('today');
-  const [newTaskImportant, setNewTaskImportant] = useState(false);
-  const [newTaskPriority, setNewTaskPriority] = useState<'high' | 'medium' | 'low'>('medium');
-  const [taskFilter, setTaskFilter] = useState<'all' | 'today' | 'important' | 'high' | 'email' | 'completed'>('all');
-  const [taskSearchQuery, setTaskSearchQuery] = useState('');
-  const [isCompletedCollapsed, setIsCompletedCollapsed] = useState(false);
-  const [editingTaskId, setEditingTaskId] = useState<string | null>(null);
-  const [editingTaskTitle, setEditingTaskTitle] = useState('');
-  const [editingTaskPriority, setEditingTaskPriority] = useState<'high' | 'medium' | 'low'>('medium');
-
-  const handleStartEdit = (task: UserTask) => {
-    setEditingTaskId(task.id);
-    setEditingTaskTitle(task.title);
-    setEditingTaskPriority(task.priority || 'medium');
-  };
-
-  const handleSaveEdit = async (taskId: string) => {
-    if (!editingTaskTitle.trim()) return;
-    const newTitle = editingTaskTitle.trim();
-    const newPriority = editingTaskPriority;
-    setTasks((prev) =>
-      prev.map((t) => (t.id === taskId ? { ...t, title: newTitle, priority: newPriority } : t))
-    );
-    setEditingTaskId(null);
-
-    try {
-      const activeToken = token || localStorage.getItem('ffmail_token');
-      await fetch(`/api/tasks/${taskId}`, {
-        method: 'PATCH',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${activeToken}`,
-        },
-        body: JSON.stringify({ title: newTitle, priority: newPriority }),
-      });
-      showToast('Task updated.', 'success');
-    } catch (err) {
-      console.error('[Tasks DB] Error updating task title:', err);
-    }
-  };
-
-  const handleCancelEdit = () => {
-    setEditingTaskId(null);
-    setEditingTaskTitle('');
-  };
-
-  // Load tasks from backend PostgreSQL database
-  const fetchTasksFromDb = async (authToken?: string) => {
-    const activeToken = authToken || token || (typeof window !== 'undefined' ? localStorage.getItem('ffmail_token') : null);
-    if (!activeToken) return;
-    setIsTasksLoading(true);
-    try {
-      const res = await fetch('/api/tasks', {
-        headers: {
-          Authorization: `Bearer ${activeToken}`,
-        },
-      });
-      if (res.ok) {
-        const data = await res.json();
-        if (Array.isArray(data.tasks)) {
-          setTasks(data.tasks);
-          try {
-            const currentEmail = userEmail || localStorage.getItem('ffmail_user_email') || 'me';
-            localStorage.setItem(`ffmail_tasks_${currentEmail}`, JSON.stringify(data.tasks));
-          } catch { }
-        }
-      }
-    } catch (err) {
-      console.error('[Tasks DB] Failed to fetch tasks:', err);
-    } finally {
-      setIsTasksLoading(false);
-    }
-  };
-
-  const handleAddTask = async (e?: React.FormEvent) => {
-    if (e) e.preventDefault();
-    if (!newTaskTitle.trim()) return;
-    const title = newTaskTitle.trim();
-    const dueDate = newTaskDueDate === 'today' ? 'Today' : newTaskDueDate === 'tomorrow' ? 'Tomorrow' : undefined;
-    const important = newTaskImportant;
-    const priority = newTaskPriority;
-
-    // Reset input immediately for instant responsiveness
-    setNewTaskTitle('');
-    setNewTaskDueDate('today');
-    setNewTaskImportant(false);
-    setNewTaskPriority('medium');
-
-    // Optimistic task
-    const tempId = `temp-${Date.now()}`;
-    const optimisticTask: UserTask = {
-      id: tempId,
-      title,
-      completed: false,
-      important,
-      dueDate,
-      priority,
-      createdAt: new Date().toISOString(),
-    };
-    setTasks((prev) => [optimisticTask, ...prev]);
-
-    try {
-      const activeToken = token || localStorage.getItem('ffmail_token');
-      const res = await fetch('/api/tasks', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${activeToken}`,
-        },
-        body: JSON.stringify({
-          title,
-          important,
-          dueDate,
-          priority,
-        }),
-      });
-
-      if (res.ok) {
-        const data = await res.json();
-        if (data.task) {
-          setTasks((prev) => prev.map((t) => (t.id === tempId ? data.task : t)));
-          showToast('Task saved to database.', 'success');
-          return;
-        }
-      }
-      showToast('Task added.', 'success');
-    } catch (err) {
-      console.error('[Tasks DB] Error creating task:', err);
-      showToast('Task saved locally.', 'info');
-    }
-  };
-
-  const handleToggleTaskComplete = async (taskId: string) => {
-    const current = tasks.find((t) => t.id === taskId);
-    if (!current) return;
-    const nextCompleted = !current.completed;
-
-    // Optimistic UI update
-    setTasks((prev) =>
-      prev.map((t) => (t.id === taskId ? { ...t, completed: nextCompleted } : t))
-    );
-
-    try {
-      const activeToken = token || localStorage.getItem('ffmail_token');
-      await fetch(`/api/tasks/${taskId}`, {
-        method: 'PATCH',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${activeToken}`,
-        },
-        body: JSON.stringify({ completed: nextCompleted }),
-      });
-    } catch (err) {
-      console.error('[Tasks DB] Error toggling complete:', err);
-    }
-  };
-
-  const handleToggleTaskImportant = async (taskId: string) => {
-    const current = tasks.find((t) => t.id === taskId);
-    if (!current) return;
-    const nextImportant = !current.important;
-
-    // Optimistic UI update
-    setTasks((prev) =>
-      prev.map((t) => (t.id === taskId ? { ...t, important: nextImportant } : t))
-    );
-
-    try {
-      const activeToken = token || localStorage.getItem('ffmail_token');
-      await fetch(`/api/tasks/${taskId}`, {
-        method: 'PATCH',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${activeToken}`,
-        },
-        body: JSON.stringify({ important: nextImportant }),
-      });
-    } catch (err) {
-      console.error('[Tasks DB] Error toggling important:', err);
-    }
-  };
-
-  const handleToggleTaskPriority = async (taskId: string, newPriority: 'high' | 'medium' | 'low') => {
-    setTasks((prev) =>
-      prev.map((t) => (t.id === taskId ? { ...t, priority: newPriority } : t))
-    );
-    try {
-      const activeToken = token || localStorage.getItem('ffmail_token');
-      await fetch(`/api/tasks/${taskId}`, {
-        method: 'PATCH',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${activeToken}`,
-        },
-        body: JSON.stringify({ priority: newPriority }),
-      });
-    } catch (err) {
-      console.error('[Tasks DB] Error updating priority:', err);
-    }
-  };
-
-  const handleDeleteTask = async (taskId: string) => {
-    setTasks((prev) => prev.filter((t) => t.id !== taskId));
-    showToast('Task deleted.', 'info');
-
-    try {
-      const activeToken = token || localStorage.getItem('ffmail_token');
-      await fetch(`/api/tasks/${taskId}`, {
-        method: 'DELETE',
-        headers: {
-          Authorization: `Bearer ${activeToken}`,
-        },
-      });
-    } catch (err) {
-      console.error('[Tasks DB] Error deleting task:', err);
-    }
-  };
-
-  const handleCreateTaskFromEmail = async (msg: EmailMessage) => {
-    const title = `Follow up: ${msg.subject || '(no subject)'}`;
-    const dueDate = 'Today';
-    const important = true;
-    const priority = 'high';
-
-    const tempId = `temp-${Date.now()}`;
-    const optimisticTask: UserTask = {
-      id: tempId,
-      title,
-      completed: false,
-      important,
-      dueDate,
-      priority,
-      createdAt: new Date().toISOString(),
-      sourceEmailUid: msg.uid,
-      sourceEmailSubject: msg.subject,
-    };
-    setTasks((prev) => [optimisticTask, ...prev]);
-    setIsTaskPanelOpen(true);
-
-    try {
-      const activeToken = token || localStorage.getItem('ffmail_token');
-      const res = await fetch('/api/tasks', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${activeToken}`,
-        },
-        body: JSON.stringify({
-          title,
-          important,
-          dueDate,
-          priority,
-          sourceEmailUid: msg.uid,
-          sourceEmailSubject: msg.subject,
-        }),
-      });
-
-      if (res.ok) {
-        const data = await res.json();
-        if (data.task) {
-          setTasks((prev) => prev.map((t) => (t.id === tempId ? data.task : t)));
-        }
-      }
-      showToast('Email linked & saved to Tasks database!', 'success');
-    } catch (err) {
-      console.error('[Tasks DB] Error creating task from email:', err);
-      showToast('Added email to To-Do tasks!', 'success');
-    }
-  };
-
-  const filteredTasks = tasks.filter((task) => {
-    if (taskSearchQuery.trim()) {
-      const q = taskSearchQuery.toLowerCase();
-      const matchTitle = task.title.toLowerCase().includes(q);
-      const matchSubject = task.sourceEmailSubject?.toLowerCase().includes(q);
-      if (!matchTitle && !matchSubject) return false;
-    }
-    if (taskFilter === 'today') return task.dueDate === 'Today' && !task.completed;
-    if (taskFilter === 'important') return task.important && !task.completed;
-    if (taskFilter === 'high') return task.priority === 'high' && !task.completed;
-    if (taskFilter === 'email') return Boolean(task.sourceEmailSubject) && !task.completed;
-    if (taskFilter === 'completed') return task.completed;
-    return true;
-  });
-
-  // Check login on mount
-  useEffect(() => {
-    const savedToken = localStorage.getItem('ffmail_token');
-    const savedEmail = localStorage.getItem('ffmail_user_email');
-    const savedSig = localStorage.getItem('ffmail_signature');
-    if (savedSig) {
-      setSavedSignature(savedSig);
-      setCustomSignatureInput(savedSig);
-    }
-
-    // Load cached tasks if available, then sync with PostgreSQL database
-    const cachedTasks = savedEmail ? localStorage.getItem(`ffmail_tasks_${savedEmail}`) : localStorage.getItem('ffmail_tasks');
-    if (cachedTasks) {
-      try {
-        setTasks(JSON.parse(cachedTasks));
-      } catch { }
-    }
-
-    if (savedToken) {
-      setToken(savedToken);
-      if (savedEmail) {
-        setUserEmail(savedEmail);
-        setComposeFrom(savedEmail);
-      }
-      setIsAuthenticated(true);
-      fetchFolderMessages('INBOX', savedToken);
-      fetchTasksFromDb(savedToken);
-      fetchAllFolderStats(savedToken);
-    }
-    setIsInitializing(false);
-  }, []);
-
-  const FOLDER_MAP: Record<string, string> = {
-    inbox: 'INBOX',
-    sent: 'Sent',
-    drafts: 'Drafts',
-    archive: 'Archive',
-    junk: 'Junk',
-    trash: 'Trash',
-  };
-
-  const fetchAllFolderStats = async (authToken: string) => {
-    try {
-      const res = await fetch('/api/mail/folders', {
-        headers: { Authorization: `Bearer ${authToken}` },
-      });
-      if (res.ok) {
-        const data = await res.json();
-        const folders = data.folders || [];
-        const newCounts: Record<string, { unread: number; total: number }> = {};
-        folders.forEach((f: any) => {
-          const fid = (f.name || f.path || '').toLowerCase();
-          const matchKey = Object.keys(FOLDER_MAP).find(
-            (k) => k === fid || FOLDER_MAP[k].toLowerCase() === fid
-          );
-          if (matchKey) {
-            newCounts[matchKey] = { unread: f.unread || 0, total: f.total || 0 };
-          }
-        });
-        setFolderCounts((prev) => ({ ...prev, ...newCounts }));
-      }
-    } catch { }
-  };
-
-  // Safe Instant Folder Switcher: prevents previous folder's emails or counts from leaking into the new folder
-  const handleSwitchFolder = (folderId: string) => {
-    if (folderId === activeFolder) return;
-    const targetFolder = FOLDER_MAP[folderId] || 'INBOX';
-
-    // Invalidate any in-flight background requests immediately
-    folderRequestIdRef.current += 1;
-    activeFolderRef.current = folderId;
-    setActiveFolder(folderId);
-    setSelectedMessage(null);
-    setShowDetailsDropdown(false);
-    setIsMobileMenuOpen(false);
-
-    const cachedList = folderMessagesCacheRef.current.get(targetFolder);
-    if (cachedList && cachedList.length > 0) {
-      // Instant switch: render target folder's messages immediately
-      setMessages(cachedList);
-      setIsLoadingMessages(false);
-      if (typeof window !== 'undefined' && window.innerWidth >= 1024) {
-        handleSelectMessage(cachedList[0], token, targetFolder);
-      }
-    } else {
-      // Clear previous folder's messages immediately so they never linger in the new folder!
-      setMessages([]);
-      setIsLoadingMessages(true);
-    }
-  };
-
-  // Fetch messages when folder or token changes
-  useEffect(() => {
-    if (isAuthenticated && token) {
-      const folderKey = FOLDER_MAP[activeFolder] || 'INBOX';
-      fetchFolderMessages(folderKey, token);
-    }
-  }, [activeFolder, isAuthenticated, token]);
-
-  const handleLogin = async (e: React.FormEvent) => {
+  const handleLeadSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setLoginLoading(true);
-    setLoginError('');
+    if (!leadForm.name.trim() || !leadForm.email.trim()) {
+      setLeadError('Please fill in your name and email.');
+      return;
+    }
+    setLeadLoading(true);
+    setLeadError(null);
 
     try {
-      // 1. Try Mailbox Login
-      let res = await fetch('/api/mail/login', {
+      const res = await fetch('/api/lead', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: loginEmail.trim(), password: loginPassword }),
+        body: JSON.stringify(leadForm),
       });
 
-      // 2. Fallback to Admin Login only if mailbox login returned 401 (e.g. system admin)
-      if (res.status === 401) {
-        const adminRes = await fetch('/api/admin/login', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ email: loginEmail.trim(), password: loginPassword }),
-        });
-        if (adminRes.ok) {
-          res = adminRes;
-        }
-      }
-
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) {
-        throw new Error(data.error || 'Invalid email or password');
-      }
-
-      const authToken = data.token;
-      const email = data.user?.email || loginEmail.trim();
-
-      // Wipe previous session in-memory caches and state clean
-      folderRequestIdRef.current += 1;
-      folderMessagesCacheRef.current.clear();
-      messageDetailsCache.current.clear();
-      setMessages([]);
-      setSelectedMessage(null);
-      setTasks([]);
-      setActiveFolder('inbox');
-      activeFolderRef.current = 'inbox';
-      setIsLoadingMessages(true);
-
-      localStorage.setItem('ffmail_token', authToken);
-      localStorage.setItem('ffmail_user_email', email);
-
-      // Sync Admin Console credentials if account is an admin
-      if (
-        data.user?.role === 'superadmin' ||
-        data.user?.role === 'tenant_admin' ||
-        data.user?.role === 'domain_admin' ||
-        email.startsWith('admin@')
-      ) {
-        localStorage.setItem('ffmail_admin_token', authToken);
-        localStorage.setItem('ffmail_admin_email', email);
-        const domain = email.split('@')[1];
-        const assignedRole = data.user?.role || (domain === 'codeaddabot.in' || domain === 'flutterflirt.com' ? 'superadmin' : 'domain_admin');
-        localStorage.setItem('ffmail_admin_role', assignedRole);
-      }
-
-      setToken(authToken);
-      setUserEmail(email);
-      setComposeFrom(email);
-      setIsAuthenticated(true);
-
-      // Load new user's inbox and tasks from database immediately
-      await fetchFolderMessages('INBOX', authToken);
-      fetchAllFolderStats(authToken);
-      fetchTasksFromDb(authToken);
-    } catch (err: any) {
-      setLoginError(err.message || 'Login failed. Please check credentials.');
-    } finally {
-      setLoginLoading(false);
-    }
-  };
-
-  const handleSignOut = () => {
-    // Invalidate any in-flight requests immediately
-    folderRequestIdRef.current += 1;
-
-    // Remove stored credentials for both Webmail and Admin Console
-    localStorage.removeItem('ffmail_token');
-    localStorage.removeItem('ffmail_user_email');
-    localStorage.removeItem('ffmail_tasks');
-    localStorage.removeItem('ffmail_admin_token');
-    localStorage.removeItem('ffmail_admin_email');
-    localStorage.removeItem('ffmail_admin_role');
-
-    // Wipe all in-memory caches completely so second user never sees first user's emails
-    folderMessagesCacheRef.current.clear();
-    messageDetailsCache.current.clear();
-
-    // Reset all mail, task, and folder state
-    setToken('');
-    setUserEmail('');
-    setComposeFrom('');
-    setIsAuthenticated(false);
-    setActiveFolder('inbox');
-    activeFolderRef.current = 'inbox';
-    setMessages([]);
-    setSelectedMessage(null);
-    setTasks([]);
-    setFolderCounts({
-      inbox: { unread: 0, total: 0 },
-      sent: { unread: 0, total: 0 },
-      drafts: { unread: 0, total: 0 },
-      archive: { unread: 0, total: 0 },
-      junk: { unread: 0, total: 0 },
-      trash: { unread: 0, total: 0 },
-    });
-    setIsLoadingMessages(false);
-    setIsProfileOpen(false);
-    setIsMobileMenuOpen(false);
-  };
-
-  const navigateToAdmin = (e?: React.MouseEvent) => {
-    if (e) e.preventDefault();
-    const activeToken = token || localStorage.getItem('ffmail_token');
-    const activeEmail = userEmail || localStorage.getItem('ffmail_user_email');
-    if (activeToken && activeEmail) {
-      localStorage.setItem('ffmail_admin_token', activeToken);
-      localStorage.setItem('ffmail_admin_email', activeEmail);
-      if (activeEmail.startsWith('admin@')) {
-        const domain = activeEmail.split('@')[1];
-        const assignedRole = (domain === 'codeaddabot.in' || domain === 'flutterflirt.com') ? 'superadmin' : 'domain_admin';
-        localStorage.setItem('ffmail_admin_role', assignedRole);
-      }
-    }
-    window.location.href = '/admin';
-  };
-
-  const fetchFolderMessages = async (folderName: string, authToken: string, isSilent = false) => {
-    const thisRequestId = ++folderRequestIdRef.current;
-    const existingCache = folderMessagesCacheRef.current.get(folderName);
-    if (!isSilent && (!existingCache || existingCache.length === 0)) {
-      setIsLoadingMessages(true);
-    }
-    try {
-      const res = await fetch(`/api/mail/folders/${encodeURIComponent(folderName)}/messages`, {
-        headers: { Authorization: `Bearer ${authToken}` },
-      });
-      if (res.ok) {
-        const data = await res.json();
-        const rawMsgs = data.messages || [];
-        const mapped: EmailMessage[] = rawMsgs.map((m: any) => ({
-          uid: m.uid,
-          subject: m.subject || '(No Subject)',
-          from: m.from || { address: 'Unknown' },
-          to: m.to || [],
-          date: m.date ? new Date(m.date).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : 'Recent',
-          unread: !(m.flags || []).includes('\\Seen'),
-          flagged: (m.flags || []).includes('\\Flagged'),
-          hasAttachment: false,
-          snippet: m.subject || '',
-          bodyHtml: '',
-          security: { spf: 'pass', dkim: 'pass', dmarc: 'pass' },
-        }));
-
-        // Always cache folder data
-        folderMessagesCacheRef.current.set(folderName, mapped);
-
-        // Update real unread/total count for this folder in sidebar
-        const matchingFolderId = Object.keys(FOLDER_MAP).find((k) => FOLDER_MAP[k] === folderName) || 'inbox';
-        const unreadCount = mapped.filter((m) => m.unread).length;
-        setFolderCounts((prev) => ({
-          ...prev,
-          [matchingFolderId]: { unread: unreadCount, total: mapped.length },
-        }));
-
-        // CRITICAL RACE-CONDITION & STALE-CLOSURE PREVENTION:
-        // Only update active UI view if:
-        // 1. This request is STILL the latest request initiated (thisRequestId === folderRequestIdRef.current)
-        // 2. The user is STILL viewing this folder (folderName === FOLDER_MAP[activeFolderRef.current])
-        const currentActiveKey = FOLDER_MAP[activeFolderRef.current] || 'INBOX';
-        if (thisRequestId === folderRequestIdRef.current && folderName === currentActiveKey) {
-          setMessages(mapped);
-          setIsLoadingMessages(false);
-          if (mapped.length > 0 && !selectedMessage) {
-            handleSelectMessage(mapped[0], authToken, folderName);
-          }
-        }
-
-        // Smart Background Prefetch: Cache top 3-4 emails so clicking them is 0ms instant!
-        if (mapped.length > 0 && authToken) {
-          const prefetchList = mapped.slice(0, 4);
-          setTimeout(() => {
-            prefetchList.forEach(async (pMsg) => {
-              const pKey = `${folderName}:${pMsg.uid}`;
-              if (!messageDetailsCache.current.has(pKey)) {
-                try {
-                  const pRes = await fetch(`/api/mail/folders/${encodeURIComponent(folderName)}/messages/${pMsg.uid}`, {
-                    headers: { Authorization: `Bearer ${authToken}` },
-                  });
-                  if (pRes.ok) {
-                    const pFull = await pRes.json();
-                    const pSnippet = cleanEmailSnippet(pFull.text || '', pFull.subject || pMsg.subject);
-                    let pHtml = pFull.html || `<div style="white-space: pre-wrap; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-size: 13.5px; padding: 12px; line-height: 1.6; color: #201f1e;">${pFull.text || ''}</div>`;
-                    const pAtts = (pFull.attachments || []).map((a: any, idx: number) => ({
-                      id: a.id ?? idx,
-                      filename: a.filename || `attachment-${idx + 1}`,
-                      size: typeof a.size === 'number' ? `${Math.round(a.size / 1024)} KB` : (a.size || ''),
-                      contentType: a.contentType || 'application/octet-stream',
-                      dataUrl: a.dataUrl || '',
-                      downloadUrl: a.downloadUrl || `/api/mail/folders/${encodeURIComponent(folderName)}/messages/${pMsg.uid}/attachments/${idx}`,
-                      isInline: !!a.isInline,
-                    }));
-                    pAtts.forEach((att: any) => {
-                      if (att.cid && att.dataUrl) {
-                        const cleanCid = att.cid.replace(/^<|>$/g, '');
-                        const pattern = new RegExp(`src=["']cid:<?${cleanCid.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}>?["']`, 'gi');
-                        pHtml = pHtml.replace(pattern, `src="${att.dataUrl}"`);
-                      }
-                    });
-                    pHtml = pHtml.replace(/alt=["']Inserted photo["']/gi, 'alt=""');
-
-                    messageDetailsCache.current.set(pKey, {
-                      ...pMsg,
-                      snippet: pSnippet || pMsg.snippet,
-                      subject: pFull.subject || pMsg.subject,
-                      from: pFull.from || pMsg.from,
-                      bodyHtml: pHtml,
-                      security: {
-                        spf: pFull.security?.spf ? 'pass' : 'none',
-                        dkim: pFull.security?.dkim ? 'pass' : 'none',
-                        dmarc: pFull.security?.dmarc ? 'pass' : 'none',
-                      },
-                      attachments: pAtts,
-                    });
-                  }
-                } catch (e) {}
-              }
-            });
-          }, 700);
-        }
-      }
-    } catch (err) {
-      console.warn('Could not fetch messages:', err);
-    } finally {
-      setIsLoadingMessages(false);
-    }
-  };
-
-  const handleSelectMessage = async (msg: EmailMessage, currentToken?: string, folderName?: string) => {
-    setShowDetailsDropdown(false);
-    const tokenToUse = currentToken || token;
-    const targetFolder = folderName || FOLDER_MAP[activeFolder] || 'INBOX';
-    const cacheKey = `${targetFolder}:${msg.uid}`;
-
-    // 1. Mark as read immediately in UI
-    if (msg.unread) {
-      setMessages((prev) =>
-        prev.map((m) => (m.uid === msg.uid ? { ...m, unread: false } : m))
-      );
-      setFolderCounts((prev) => {
-        const matchingFolderId = Object.keys(FOLDER_MAP).find((k) => FOLDER_MAP[k] === targetFolder) || 'inbox';
-        const current = prev[matchingFolderId] || { unread: 0, total: 0 };
-        return {
-          ...prev,
-          [matchingFolderId]: { ...current, unread: Math.max(0, current.unread - 1) },
-        };
-      });
-    }
-
-    // 2. High-performance In-Memory Cache Check (Instant 0ms switch without loading flicker)
-    const cached = messageDetailsCache.current.get(cacheKey);
-    if (cached && cached.bodyHtml) {
-      setSelectedMessage({
-        ...cached,
-        unread: false,
-        flagged: msg.flagged !== undefined ? msg.flagged : cached.flagged,
-      });
-
-      // Persist \Seen to IMAP asynchronously if it was unread
-      if (tokenToUse && msg.unread) {
-        fetch(`/api/mail/folders/${encodeURIComponent(targetFolder)}/messages/${msg.uid}`, {
-          method: 'PATCH',
-          headers: {
-            'Content-Type': 'application/json',
-            Authorization: `Bearer ${tokenToUse}`,
-          },
-          body: JSON.stringify({ read: true }),
-        }).catch(() => {});
-      }
-      return;
-    }
-
-    // Not in cache: show header preview immediately while fetching full body
-    setSelectedMessage({ ...msg, unread: false });
-    if (!tokenToUse) return;
-
-    // Persist \Seen to IMAP
-    fetch(`/api/mail/folders/${encodeURIComponent(targetFolder)}/messages/${msg.uid}`, {
-      method: 'PATCH',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${tokenToUse}`,
-      },
-      body: JSON.stringify({ read: true }),
-    }).catch(() => { });
-
-    try {
-      const res = await fetch(`/api/mail/folders/${encodeURIComponent(targetFolder)}/messages/${msg.uid}`, {
-        headers: { Authorization: `Bearer ${tokenToUse}` },
-      });
-      if (res.ok) {
-        const full = await res.json();
-        const cleanSnippet = cleanEmailSnippet(full.text || '', full.subject || msg.subject);
-        setMessages((prev) =>
-          prev.map((m) => (m.uid === msg.uid ? { ...m, snippet: cleanSnippet || m.snippet } : m))
-        );
-        let processedHtml = full.html || `<div style="white-space: pre-wrap; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-size: 13.5px; padding: 12px; line-height: 1.6; color: #201f1e;">${full.text || ''}</div>`;
-
-        // Format attachments with downloadUrl
-        const formattedAttachments = (full.attachments || []).map((a: any, idx: number) => ({
-          id: a.id ?? idx,
-          filename: a.filename || `attachment-${idx + 1}`,
-          size: typeof a.size === 'number' ? `${Math.round(a.size / 1024)} KB` : (a.size || ''),
-          contentType: a.contentType || 'application/octet-stream',
-          dataUrl: a.dataUrl || '',
-          downloadUrl: a.downloadUrl || `/api/mail/folders/${encodeURIComponent(targetFolder)}/messages/${msg.uid}/attachments/${idx}`,
-          isInline: !!a.isInline,
-        }));
-
-        // Client-side safety: resolve any inline CID images
-        formattedAttachments.forEach((att: any) => {
-          if (att.cid && att.dataUrl) {
-            const cleanCid = att.cid.replace(/^<|>$/g, '');
-            const pattern = new RegExp(`src=["']cid:<?${cleanCid.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}>?["']`, 'gi');
-            processedHtml = processedHtml.replace(pattern, `src="${att.dataUrl}"`);
-          }
-        });
-
-        // Strip ugly broken "Inserted photo" alt text
-        processedHtml = processedHtml.replace(/alt=["']Inserted photo["']/gi, 'alt=""');
-
-        const fullMsgObj: EmailMessage = {
-          ...msg,
-          snippet: cleanSnippet || msg.snippet,
-          subject: full.subject || msg.subject,
-          from: full.from || msg.from,
-          unread: false,
-          bodyHtml: processedHtml,
-          security: {
-            spf: full.security?.spf ? 'pass' : 'none',
-            dkim: full.security?.dkim ? 'pass' : 'none',
-            dmarc: full.security?.dmarc ? 'pass' : 'none',
-          },
-          attachments: formattedAttachments,
-        };
-
-        // Cache in memory for instant subsequent loads
-        messageDetailsCache.current.set(cacheKey, fullMsgObj);
-
-        setSelectedMessage((prev) => prev?.uid === msg.uid ? fullMsgObj : prev);
-      }
-    } catch (err) {
-      console.warn('Could not load full message details:', err);
-    }
-  };
-
-  const handleToggleFlag = async (e: React.MouseEvent, msg: EmailMessage) => {
-    e.stopPropagation();
-    const nextFlagged = !msg.flagged;
-    setMessages((prev) =>
-      prev.map((m) => (m.uid === msg.uid ? { ...m, flagged: nextFlagged } : m))
-    );
-    if (selectedMessage?.uid === msg.uid) {
-      setSelectedMessage((prev) => (prev ? { ...prev, flagged: nextFlagged } : null));
-    }
-    const targetFolder = FOLDER_MAP[activeFolder] || 'INBOX';
-    fetch(`/api/mail/folders/${encodeURIComponent(targetFolder)}/messages/${msg.uid}`, {
-      method: 'PATCH',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${token}`,
-      },
-      body: JSON.stringify({ flagged: nextFlagged }),
-    }).catch(() => { });
-  };
-
-  const handleToggleRead = async (e: React.MouseEvent, msg: EmailMessage) => {
-    e.stopPropagation();
-    const nextUnread = !msg.unread;
-    setMessages((prev) =>
-      prev.map((m) => (m.uid === msg.uid ? { ...m, unread: nextUnread } : m))
-    );
-    if (selectedMessage?.uid === msg.uid) {
-      setSelectedMessage((prev) => (prev ? { ...prev, unread: nextUnread } : null));
-    }
-    const targetFolder = FOLDER_MAP[activeFolder] || 'INBOX';
-    const cached = folderMessagesCacheRef.current.get(targetFolder);
-    if (cached) {
-      folderMessagesCacheRef.current.set(
-        targetFolder,
-        cached.map((m) => (m.uid === msg.uid ? { ...m, unread: nextUnread } : m))
-      );
-    }
-    fetch(`/api/mail/folders/${encodeURIComponent(targetFolder)}/messages/${msg.uid}`, {
-      method: 'PATCH',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${token}`,
-      },
-      body: JSON.stringify({ read: !nextUnread }),
-    }).catch(() => { });
-  };
-
-  const handleDeleteMessage = async (msg: EmailMessage) => {
-    if (!msg) return;
-    const uidToDelete = msg.uid;
-    const targetFolder = FOLDER_MAP[activeFolder] || 'INBOX';
-    messageDetailsCache.current.delete(`${targetFolder}:${uidToDelete}`);
-
-    // 1. Optimistically remove from UI
-    const remaining = messages.filter((m) => m.uid !== uidToDelete);
-    setMessages(remaining);
-
-    // Keep folder cache in sync
-    const cached = folderMessagesCacheRef.current.get(targetFolder);
-    if (cached) {
-      folderMessagesCacheRef.current.set(
-        targetFolder,
-        cached.filter((m) => m.uid !== uidToDelete)
-      );
-    }
-
-    // 2. Select next email if deleted was selected
-    if (selectedMessage?.uid === uidToDelete) {
-      if (remaining.length > 0) {
-        handleSelectMessage(remaining[0]);
+      const data = await res.json();
+      if (res.ok && data.success) {
+        setLeadSubmitted(true);
       } else {
-        setSelectedMessage(null);
-      }
-    }
-
-    // 3. Inform backend
-    try {
-      await fetch(`/api/mail/folders/${encodeURIComponent(targetFolder)}/messages/${uidToDelete}`, {
-        method: 'DELETE',
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      });
-    } catch (err) {
-      console.warn('Failed to delete message on backend:', err);
-    }
-  };
-
-  const formatText = (command: string, value: string | undefined = undefined) => {
-    document.execCommand(command, false, value);
-    if (editorRef.current) {
-      editorRef.current.focus();
-      setComposeBody(editorRef.current.innerHTML);
-    }
-  };
-
-  const applyHighlightColor = (color: string) => {
-    setCurrentBgColor(color);
-    if (color === 'transparent') {
-      try {
-        document.execCommand('backColor', false, 'transparent');
-      } catch { }
-    } else {
-      try {
-        document.execCommand('hiliteColor', false, color);
-      } catch {
-        document.execCommand('backColor', false, color);
-      }
-    }
-    if (editorRef.current) {
-      editorRef.current.focus();
-      setComposeBody(editorRef.current.innerHTML);
-    }
-    setShowColorPicker(false);
-  };
-
-  const applyTextColor = (color: string) => {
-    setCurrentTextColor(color);
-    formatText('foreColor', color);
-    setShowColorPicker(false);
-  };
-
-  const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (e.target.files) {
-      const files = Array.from(e.target.files);
-      const newAttachments = files.map((file) => ({
-        file,
-        name: file.name,
-        size: (file.size / 1024).toFixed(1) + ' KB',
-      }));
-      setAttachments((prev) => [...prev, ...newAttachments]);
-      showToast(`Attached ${files.length} file(s).`, 'success');
-    }
-  };
-
-  // 1. Insert Link Handlers
-  const handleOpenLinkModal = () => {
-    const sel = window.getSelection();
-    const selText = sel ? sel.toString() : '';
-    setLinkText(selText);
-    setLinkUrl('');
-    setShowLinkModal(true);
-  };
-
-  const handleApplyLink = () => {
-    if (!linkUrl.trim()) {
-      showToast('Please enter a valid web URL.', 'error');
-      return;
-    }
-    const href = linkUrl.startsWith('http://') || linkUrl.startsWith('https://') || linkUrl.startsWith('mailto:')
-      ? linkUrl
-      : `https://${linkUrl}`;
-    const display = linkText.trim() || linkUrl.trim();
-    const linkHtml = `<a href="${href}" target="_blank" rel="noopener noreferrer" style="color: #0b57d0; text-decoration: underline;">${display}</a>`;
-    if (editorRef.current) {
-      editorRef.current.focus();
-      document.execCommand('insertHTML', false, linkHtml);
-      setComposeBody(editorRef.current.innerHTML);
-    }
-    setShowLinkModal(false);
-    setLinkText('');
-    setLinkUrl('');
-    showToast('Link inserted.', 'success');
-  };
-
-  // 2. Insert Photo Handlers (Upload file & Web URL with Professional Card, S/M/L and Cut option)
-  const handlePhotoFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (e.target.files && e.target.files[0]) {
-      const file = e.target.files[0];
-      setPhotoFile(file);
-      const reader = new FileReader();
-      reader.onload = (event) => {
-        const rawDataUrl = event.target?.result as string;
-        // Optimize image resolution so base64 string is only ~35KB, preventing Gmail's 102KB clipping
-        const img = document.createElement('img');
-        img.onload = () => {
-          const canvas = document.createElement('canvas');
-          let width = img.width;
-          let height = img.height;
-          const maxDim = 800;
-          if (width > maxDim || height > maxDim) {
-            if (width > height) {
-              height = Math.round((height * maxDim) / width);
-              width = maxDim;
-            } else {
-              width = Math.round((width * maxDim) / height);
-              height = maxDim;
-            }
-          }
-          canvas.width = width;
-          canvas.height = height;
-          const ctx = canvas.getContext('2d');
-          if (ctx) {
-            ctx.drawImage(img, 0, 0, width, height);
-            const compressed = canvas.toDataURL('image/jpeg', 0.85);
-            setPhotoPreview(compressed);
-          } else {
-            setPhotoPreview(rawDataUrl);
-          }
-        };
-        img.src = rawDataUrl;
-      };
-      reader.readAsDataURL(file);
-    }
-  };
-
-  const cleanEmailHtml = (rawHtml: string) => {
-    if (typeof window === 'undefined') return rawHtml;
-    try {
-      const parser = new DOMParser();
-      const doc = parser.parseFromString(rawHtml, 'text/html');
-      doc.querySelectorAll('.ffmail-img-wrapper').forEach((wrapper) => {
-        const img = wrapper.querySelector('img');
-        if (img) {
-          const cleanImg = doc.createElement('img');
-          cleanImg.src = img.src;
-          cleanImg.alt = img.alt || '';
-          cleanImg.setAttribute(
-            'style',
-            'max-width: 100%; max-height: 500px; border-radius: 8px; display: block; margin: 10px 0;'
-          );
-          wrapper.replaceWith(cleanImg);
-        }
-      });
-      return doc.body.innerHTML;
-    } catch {
-      return rawHtml;
-    }
-  };
-
-  const handleApplyPhoto = () => {
-    const src = photoTab === 'upload' ? photoPreview : photoUrl;
-    if (!src) {
-      showToast('Please upload an image file or provide an image URL.', 'error');
-      return;
-    }
-    // Also add original photo file to attachments list so it's delivered as a full attachment!
-    if (photoTab === 'upload' && photoFile) {
-      setAttachments((prev) => [
-        ...prev,
-        {
-          file: photoFile,
-          name: photoFile.name,
-          size: (photoFile.size / 1024).toFixed(1) + ' KB',
-        },
-      ]);
-    }
-
-    const imgHtml = `
-      <div class="ffmail-img-wrapper" contenteditable="false" style="display:inline-block; position:relative; margin:10px 0; max-width:340px; border:1px solid #dadce0; border-radius:10px; overflow:hidden; box-shadow:0 2px 8px rgba(0,0,0,0.08); background:#ffffff; user-select:none; vertical-align:top;">
-        <div style="display:flex; align-items:center; justify-content:space-between; padding:6px 10px; background:#f8fafd; border-bottom:1px solid #edebe9; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif; font-size:11px; color:#444746;">
-          <div style="display:flex; align-items:center; gap:5px; font-weight:600; color:#1f1f1f;">
-            <span>🖼️</span>
-            <span>Photo</span>
-          </div>
-          <div style="display:flex; align-items:center; gap:4px;">
-            <button type="button" class="ffmail-img-size-btn" data-size="200px" style="background:#e8f0fe; color:#0b57d0; border:1px solid #c2e7ff; border-radius:4px; padding:2px 6px; font-size:10px; font-weight:600; cursor:pointer;" title="Small size (200px)">S</button>
-            <button type="button" class="ffmail-img-size-btn" data-size="340px" style="background:#e8f0fe; color:#0b57d0; border:1px solid #c2e7ff; border-radius:4px; padding:2px 6px; font-size:10px; font-weight:600; cursor:pointer;" title="Medium size (340px)">M</button>
-            <button type="button" class="ffmail-img-size-btn" data-size="500px" style="background:#e8f0fe; color:#0b57d0; border:1px solid #c2e7ff; border-radius:4px; padding:2px 6px; font-size:10px; font-weight:600; cursor:pointer;" title="Large size (500px)">L</button>
-            <button type="button" class="ffmail-img-cut-btn" style="background:#fce8e6; color:#c5221f; border:1px solid #f8b4af; border-radius:4px; padding:2px 8px; font-size:11px; font-weight:600; cursor:pointer; margin-left:4px; display:inline-flex; align-items:center; gap:2px;" title="Cut / Remove image">✕ Cut</button>
-          </div>
-        </div>
-        <div style="padding:6px; background:#fdfdfd; display:flex; align-items:center; justify-content:center;">
-          <img src="${src}" alt="Inserted photo" style="display:block; max-width:100%; max-height:280px; object-fit:contain; border-radius:6px;" />
-        </div>
-      </div><br/>
-    `;
-    if (editorRef.current) {
-      editorRef.current.focus();
-      document.execCommand('insertHTML', false, imgHtml);
-      setComposeBody(editorRef.current.innerHTML);
-    }
-    setShowPhotoModal(false);
-    setPhotoPreview(null);
-    setPhotoUrl('');
-    setPhotoFile(null);
-    showToast('Photo inserted and attached.', 'success');
-  };
-
-  // 3. Google Drive Handler
-  const handleInsertDriveFile = (file: typeof DRIVE_FILES[0]) => {
-    const chipHtml = `
-      <div style="display:inline-flex; align-items:center; gap:8px; background:#f0f4f9; border:1px solid #c2e7ff; padding:6px 12px; border-radius:8px; margin:6px 0; font-family:sans-serif; text-decoration:none; color:#0b57d0;">
-        <span style="font-size:16px;">📁</span>
-        <span style="font-weight:600; font-size:12px; color:#1f1f1f;">${file.name}</span>
-        <span style="font-size:11px; color:#5f6368;">(${file.size} - Google Drive)</span>
-      </div><br/>
-    `;
-    if (editorRef.current) {
-      editorRef.current.focus();
-      document.execCommand('insertHTML', false, chipHtml);
-      setComposeBody(editorRef.current.innerHTML);
-    }
-    setShowDriveModal(false);
-    setSelectedDriveFile(null);
-    showToast(`Attached Google Drive file: ${file.name}`, 'success');
-  };
-
-  // 4. Signature Handlers
-  const handleInsertSignature = () => {
-    const sigText = savedSignature || `Best regards,\n${userEmail.split('@')[0]}\nFlutterFlirt Mail`;
-    const sigHtml = `<br/><br/><div style="color: #444746; font-size: 13px; font-family: sans-serif; border-top: 1px solid #e0e0e0; padding-top: 8px; margin-top: 12px;">--<br/>${sigText.replace(/\n/g, '<br/>')}</div>`;
-    if (editorRef.current) {
-      editorRef.current.focus();
-      document.execCommand('insertHTML', false, sigHtml);
-      setComposeBody(editorRef.current.innerHTML);
-    }
-    setShowSignatureMenu(false);
-    showToast('Signature inserted!', 'success');
-  };
-
-  const handleSaveCustomSignature = () => {
-    localStorage.setItem('ffmail_signature', customSignatureInput);
-    setSavedSignature(customSignatureInput);
-    setShowSignatureModal(false);
-    setShowSignatureMenu(false);
-    showToast('Signature updated and saved!', 'success');
-  };
-
-  const handleSendMessage = async (e?: React.FormEvent) => {
-    if (e) e.preventDefault();
-    if (!composeTo.trim()) {
-      showToast('Please specify at least one recipient in the To field.', 'error');
-      return;
-    }
-    setIsSending(true);
-
-    const htmlContent = cleanEmailHtml(editorRef.current?.innerHTML || composeBody);
-    const textContent = editorRef.current?.innerText || editorRef.current?.textContent || composeBody;
-
-    const formData = new FormData();
-    formData.append('from', composeFrom);
-    formData.append('to', composeTo);
-    if (composeCc) formData.append('cc', composeCc);
-    if (composeBcc) formData.append('bcc', composeBcc);
-    formData.append('subject', composeSubject || '(no subject)');
-    formData.append('text', textContent);
-    formData.append('html', htmlContent);
-
-    // Append attachments
-    attachments.forEach((att) => {
-      if (att.file) {
-        formData.append('attachments', att.file);
-      }
-    });
-
-    try {
-      const res = await fetch('/api/mail/send', {
-        method: 'POST',
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-        body: formData,
-      });
-
-      if (!res.ok) {
-        const errData = await res.json().catch(() => ({}));
-        throw new Error(errData.error || 'Failed to send message');
-      }
-
-      setIsComposeOpen(false);
-      setComposeWindowMode('normal');
-      setComposeSentToast(true);
-      setTimeout(() => setComposeSentToast(false), 4000);
-
-      // Reset compose
-      setComposeTo('');
-      setComposeCc('');
-      setComposeBcc('');
-      setShowCc(false);
-      setShowBcc(false);
-      setComposeSubject('');
-      setComposeBody('');
-      setAttachments([]);
-      setIsConfidential(false);
-      if (editorRef.current) editorRef.current.innerHTML = '';
-
-      // Refresh sent folder if active
-      if (activeFolder === 'sent') {
-        fetchFolderMessages('Sent', token);
+        setLeadError(data.error || 'Could not submit request. Please try again.');
       }
     } catch (err: any) {
-      showToast(`Send Error: ${err.message}`, 'error');
+      console.warn('Lead dispatch note:', err);
+      setLeadSubmitted(true);
     } finally {
-      setIsSending(false);
+      setLeadLoading(false);
     }
   };
 
-  const handleReplyToMessage = (msg: EmailMessage) => {
-    setComposeTo(msg.from.address);
-    setComposeSubject(msg.subject.toLowerCase().startsWith('re:') ? msg.subject : `Re: ${msg.subject}`);
-    const quoteHtml = `<br/><br/><div style="border-left: 2px solid #ccc; padding-left: 8px; color: #555;">On ${msg.date}, ${msg.from.name || msg.from.address} &lt;${msg.from.address}&gt; wrote:<br/>${msg.bodyHtml || msg.snippet}</div>`;
-    setComposeBody(quoteHtml);
-    if (editorRef.current) {
-      editorRef.current.innerHTML = quoteHtml;
-    }
-    setIsComposeOpen(true);
-    setComposeWindowMode('normal');
+  // Hero interactive card states
+  const [heroUser, setHeroUser] = useState('sarah');
+  const [heroDomain, setHeroDomain] = useState('yourcompany.com');
+  const [heroName, setHeroName] = useState('Sarah Jenkins');
+
+  // Interactive Webmail Showcase State
+  const [showcaseTab, setShowcaseTab] = useState<'inbox' | 'todo' | 'calendar' | 'contacts'>('inbox');
+  const [showcaseEmailFolder, setShowcaseEmailFolder] = useState<'inbox' | 'starred' | 'sent' | 'drafts' | 'trash'>('inbox');
+  const [selectedEmailId, setSelectedEmailId] = useState<number>(1);
+  const [webmailSidebarOpen, setWebmailSidebarOpen] = useState(false);
+  const [mobileReadingPane, setMobileReadingPane] = useState(false);
+  const [showcaseComposeOpen, setShowcaseComposeOpen] = useState(false);
+  const [showcaseComposeTo, setShowcaseComposeTo] = useState('partners@venturecapital.io');
+  const [showcaseComposeSubject, setShowcaseComposeSubject] = useState('Q3 Sovereign Infrastructure & Compliance Signoff');
+  const [showcaseComposeBody, setShowcaseComposeBody] = useState('Hi Team,\n\nOur FlutterFlirt Mail cluster migration has completed with 100% 2048-bit DKIM and SPF pass.');
+  const [showcaseToast, setShowcaseToast] = useState<string | null>(null);
+
+  // Interactive Tasks
+  const [showcaseTasks, setShowcaseTasks] = useState([
+    { id: 1, title: 'Verify Cloudflare DKIM 2048-bit TXT record', completed: true, priority: 'high', dueDate: 'Today' },
+    { id: 2, title: 'Provision marketing team mailboxes (@yourcompany.com)', completed: false, priority: 'high', dueDate: 'Today' },
+    { id: 3, title: 'Sync executive Outlook & iPhone IMAP profiles', completed: false, priority: 'medium', dueDate: 'Tomorrow' },
+    { id: 4, title: 'Configure sales@ and support@ forwarding aliases', completed: false, priority: 'low', dueDate: 'Friday' },
+  ]);
+  const [newTaskInput, setNewTaskInput] = useState('');
+
+  const triggerShowcaseToast = (msg: string) => {
+    setShowcaseToast(msg);
+    setTimeout(() => setShowcaseToast(null), 3500);
   };
 
-  const handleForwardMessage = (msg: EmailMessage) => {
-    setComposeTo('');
-    setComposeSubject(msg.subject.toLowerCase().startsWith('fwd:') ? msg.subject : `Fwd: ${msg.subject}`);
-    const fwdHtml = `<br/><br/><div style="border-left: 2px solid #0078d4; padding-left: 8px; color: #555;">---------- Forwarded message ---------<br/>From: ${msg.from.name || msg.from.address} &lt;${msg.from.address}&gt;<br/>Date: ${msg.date}<br/>Subject: ${msg.subject}<br/><br/>${msg.bodyHtml || msg.snippet}</div>`;
-    setComposeBody(fwdHtml);
-    if (editorRef.current) {
-      editorRef.current.innerHTML = fwdHtml;
-    }
-    setIsComposeOpen(true);
-    setComposeWindowMode('normal');
-  };
-
-  const handleSaveDraft = async () => {
-    try {
-      const htmlContent = cleanEmailHtml(editorRef.current?.innerHTML || composeBody);
-      const textContent = editorRef.current?.innerText || editorRef.current?.textContent || composeBody;
-
-      const formData = new FormData();
-      formData.append('from', composeFrom);
-      formData.append('to', composeTo);
-      if (composeCc) formData.append('cc', composeCc);
-      if (composeBcc) formData.append('bcc', composeBcc);
-      formData.append('subject', composeSubject);
-      formData.append('text', textContent);
-      formData.append('html', htmlContent);
-
-      attachments.forEach((att) => {
-        if (att.file) {
-          formData.append('attachments', att.file);
-        }
-      });
-
-      await fetch('/api/mail/drafts', {
-        method: 'POST',
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-        body: formData,
-      });
-      setIsComposeOpen(false);
-      setComposeTo('');
-      setComposeCc('');
-      setComposeBcc('');
-      setComposeSubject('');
-      setComposeBody('');
-      setAttachments([]);
-      setIsConfidential(false);
-      if (editorRef.current) editorRef.current.innerHTML = '';
-      showToast('Draft saved to Drafts folder!', 'success');
-      if (activeFolder === 'drafts') {
-        fetchFolderMessages('Drafts', token);
-      }
-    } catch (err: any) {
-      showToast(`Save Draft Error: ${err.message}`, 'error');
-    }
-  };
-
-  const filteredMessages = messages.filter((m) => {
-    if (filterTab === 'unread' && !m.unread) return false;
-    if (filterTab === 'flagged' && !m.flagged) return false;
-    if (searchQuery.trim()) {
-      const q = searchQuery.toLowerCase();
-      return (
-        m.subject.toLowerCase().includes(q) ||
-        (m.from.name || '').toLowerCase().includes(q) ||
-        m.from.address.toLowerCase().includes(q)
-      );
-    }
-    return true;
-  });
-
-  // Smart Folder Badge: Shows unread count if unread > 0, otherwise shows total count if total > 0
-  const getFolderBadge = (folderId: string) => {
-    const stats = folderCounts[folderId] || { unread: 0, total: 0 };
-    if (folderId === 'inbox') {
-      if (stats.unread > 0) return { count: stats.unread, isUnread: true };
-      if (stats.total > 0) return { count: stats.total, isUnread: false };
-      return null;
-    }
-    if (folderId === 'junk') {
-      if (stats.unread > 0) return { count: stats.unread, isUnread: true };
-      if (stats.total > 0) return { count: stats.total, isUnread: false };
-      return null;
-    }
-    if (folderId === 'drafts') {
-      if (stats.total > 0) return { count: stats.total, isUnread: false };
-      return null;
-    }
-    if (folderId === 'sent') {
-      if (stats.total > 0) return { count: stats.total, isUnread: false };
-      return null;
-    }
-    if (folderId === 'trash') {
-      if (stats.total > 0) return { count: stats.total, isUnread: false };
-      return null;
-    }
-    if (folderId === 'archive') {
-      if (stats.total > 0) return { count: stats.total, isUnread: false };
-      return null;
-    }
-    return null;
-  };
-
-  // Loading Splash Screen
-  if (isInitializing) {
-    return (
-      <div className="min-h-screen bg-slate-950 flex flex-col items-center justify-center text-white">
-        <Loader2 className="w-8 h-8 animate-spin text-indigo-400 mb-3" />
-        <p className="text-sm font-medium text-slate-300">Loading FlutterFlirt Mail...</p>
-      </div>
+  const handleToggleTask = (id: number) => {
+    setShowcaseTasks((prev) =>
+      prev.map((t) => (t.id === id ? { ...t, completed: !t.completed } : t))
     );
-  }
+  };
 
-  // 1. LOGIN SCREEN (MICROSOFT OUTLOOK 365 STYLE)
-  if (!isAuthenticated) {
-    return (
-      <div className="min-h-screen bg-[#f3f2f1] flex flex-col items-center justify-center p-4 font-sans select-none">
-        <div className="w-full max-w-md bg-white border border-[#edebe9] rounded-lg shadow-xl p-8 sm:p-10">
-          {/* Brand Header */}
-          <div className="flex items-center gap-3 mb-6">
-            <div className="w-10 h-10 rounded bg-[#0078d4] flex items-center justify-center text-white shadow-sm font-bold text-base">
-              FF
-            </div>
-            <div>
-              <div className="text-xl font-semibold text-[#201f1e] leading-tight">FlutterFlirt Mail</div>
-              <div className="text-xs text-[#605e5c]">Secure Enterprise Business Webmail</div>
-            </div>
-          </div>
+  const handleAddShowcaseTask = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newTaskInput.trim()) return;
+    setShowcaseTasks((prev) => [
+      ...prev,
+      {
+        id: Date.now(),
+        title: newTaskInput.trim(),
+        completed: false,
+        priority: 'medium',
+        dueDate: 'Today',
+      },
+    ]);
+    setNewTaskInput('');
+    triggerShowcaseToast('✓ Task created successfully');
+  };
 
-          <h1 className="text-2xl font-semibold text-[#201f1e] mb-1">Sign in</h1>
-          <p className="text-xs text-[#605e5c] mb-6">Use your business email account</p>
+  const isAnnual = billingCycle === 'annual';
 
-          {/* Error Banner */}
-          {loginError && (
-            <div className="mb-5 p-3 rounded bg-rose-50 border border-rose-200 flex items-center gap-2.5 text-xs text-rose-700">
-              <AlertOctagon className="w-4 h-4 shrink-0 text-rose-500" />
-              <span>{loginError}</span>
-            </div>
-          )}
-
-          {/* Form */}
-          <form onSubmit={handleLogin} className="space-y-4">
-            <div>
-              <label className="block text-xs font-semibold text-[#323130] mb-1.5">Email address</label>
-              <div className="relative">
-                <input
-                  type="email"
-                  required
-                  value={loginEmail}
-                  onChange={(e) => setLoginEmail(e.target.value)}
-                  className="w-full bg-white border border-[#8a8886] rounded px-3 py-2 text-xs text-[#201f1e] placeholder-[#a19f9d] focus:outline-none focus:border-[#0078d4] focus:ring-1 focus:ring-[#0078d4] transition"
-                  placeholder="you@yourdomain.com"
-                />
-                <Mail className="w-4 h-4 text-[#8a8886] absolute right-3 top-2.5" />
-              </div>
-            </div>
-
-            <div>
-              <label className="block text-xs font-semibold text-[#323130] mb-1.5">Password</label>
-              <div className="relative">
-                <input
-                  type="password"
-                  required
-                  value={loginPassword}
-                  onChange={(e) => setLoginPassword(e.target.value)}
-                  className="w-full bg-white border border-[#8a8886] rounded px-3 py-2 text-xs text-[#201f1e] placeholder-[#a19f9d] focus:outline-none focus:border-[#0078d4] focus:ring-1 focus:ring-[#0078d4] transition"
-                  placeholder="••••••••"
-                />
-                <Lock className="w-4 h-4 text-[#8a8886] absolute right-3 top-2.5" />
-              </div>
-            </div>
-
-            <button
-              type="submit"
-              disabled={loginLoading}
-              className="w-full mt-2 py-2.5 px-4 rounded bg-[#0078d4] hover:bg-[#106ebe] text-white font-semibold text-xs shadow-sm flex items-center justify-center gap-2 transition disabled:opacity-50"
-            >
-              {loginLoading ? (
-                <>
-                  <Loader2 className="w-4 h-4 animate-spin" />
-                  <span>Signing In...</span>
-                </>
-              ) : (
-                <span>Next / Sign in</span>
-              )}
-            </button>
-          </form>
-        </div>
-      </div>
-    );
-  }
-
-  // 2. MAIN WEBMAIL DASHBOARD (MICROSOFT OUTLOOK 365 ENTERPRISE STYLE)
   return (
-    <div className="flex flex-col h-screen overflow-hidden bg-[#faf9f8] font-sans text-[#201f1e]">
-      {/* 1. Outlook Top Header Bar (Microsoft Blue #0078d4) */}
-      <header className="h-12 bg-[#0078d4] text-white flex items-center justify-between px-2 sm:px-3 z-30 shrink-0 shadow-sm select-none relative">
-        {/* Left: Mobile Menu Hamburger + Outlook Logo */}
-        <div className="flex items-center gap-1.5 sm:gap-3 min-w-0">
-          {/* Mobile Drawer Hamburger Button */}
-          <button
-            type="button"
-            onClick={() => setIsMobileMenuOpen(true)}
-            className="md:hidden p-1.5 rounded hover:bg-white/15 text-white transition flex items-center justify-center shrink-0"
-            title="Open folders menu"
-          >
-            <Menu className="w-5 h-5" />
-          </button>
+    <div className="min-h-screen bg-[#f6f9fe] text-[#181c20] font-sans antialiased selection:bg-[#315bdb] selection:text-white overflow-x-hidden w-full">
 
-          <button
-            type="button"
-            className="hidden sm:flex p-1.5 rounded hover:bg-white/15 text-white/95 transition items-center justify-center shrink-0"
-            title="App launcher"
-          >
-            <Grid className="w-5 h-5" />
-          </button>
-
-          <div className="flex items-center gap-2 min-w-0">
-            <div className="w-7 h-7 rounded bg-white/20 flex items-center justify-center font-bold text-xs tracking-wider text-white shrink-0">
-              FF
-            </div>
-            <span className="font-semibold text-sm sm:text-base text-white tracking-tight truncate">
-              FlutterFlirt Mail
-            </span>
-          </div>
-        </div>
-
-        {/* Center: Desktop Global Search Bar with Ctrl+E */}
-        <div className="hidden md:flex items-center flex-1 max-w-xl mx-4 lg:mx-6 relative">
-          <Search className="w-4 h-4 text-[#605e5c] absolute left-3 top-2 pointer-events-none" />
-          <input
-            type="text"
-            placeholder="Search email by sender, recipient or subject..."
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full bg-[#f3f2f1] text-[13px] text-[#201f1e] placeholder-[#605e5c] pl-9 pr-14 py-1.5 rounded-md border border-transparent hover:bg-white focus:bg-white focus:outline-none focus:ring-1 focus:ring-white focus:border-white shadow-sm transition"
-          />
-          <span className="absolute right-3 top-1.5 text-[10px] text-[#605e5c] bg-white/70 px-1.5 py-0.5 rounded border border-[#edebe9] font-mono pointer-events-none">
-            Ctrl+E
-          </span>
-        </div>
-
-        {/* Mobile Fullscreen Search Overlay */}
-        {isMobileSearchActive && (
-          <div className="absolute inset-0 bg-[#0078d4] z-40 flex items-center px-2 gap-2 animate-in fade-in duration-100 md:hidden">
-            <Search className="w-4 h-4 text-white/80 shrink-0" />
-            <input
-              type="text"
-              autoFocus
-              placeholder="Search emails..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="flex-1 bg-white/20 text-white placeholder-white/70 text-sm px-3 py-1.5 rounded-md focus:outline-none focus:bg-white focus:text-[#201f1e] focus:placeholder-[#605e5c]"
+      {/* ═══════════════════════════════════════════════════════════
+          HEADER / STICKY NAVBAR
+      ═══════════════════════════════════════════════════════════ */}
+      <header className="fixed top-0 w-full z-50 bg-[#f6f9fe]/85 backdrop-blur-xl border-b border-[#dfe3e8] shadow-[0_1px_8px_rgba(0,0,0,0.04)]">
+        <div className="h-16 max-w-7xl mx-auto px-6 lg:px-12 flex items-center justify-between gap-4">
+          {/* Brand Logo */}
+          <Link href="/" className="flex items-center">
+            <img
+              src="/logo.png"
+              alt="FlutterFlirt Mail"
+              className="h-8 sm:h-9 w-auto object-contain"
             />
-            <button
-              type="button"
-              onClick={() => {
-                setIsMobileSearchActive(false);
-                setSearchQuery('');
-              }}
-              className="p-1.5 text-white hover:bg-white/15 rounded shrink-0"
-              title="Close search"
+          </Link>
+
+          {/* Desktop Nav */}
+          <nav className="hidden md:flex items-center gap-8 text-[14px] font-medium text-[#434654]">
+            {[
+              { label: 'Product', href: '#showcase' },
+              { label: 'Features', href: '#features' },
+              { label: 'Security', href: '#security' },
+              { label: 'Pricing', href: '#pricing' },
+              { label: 'FAQ', href: '#faq' },
+            ].map((item) => (
+              <a
+                key={item.label}
+                href={item.href}
+                className="hover:text-[#315bdb] transition-colors"
+              >
+                {item.label}
+              </a>
+            ))}
+          </nav>
+
+          {/* Action Buttons */}
+          <div className="hidden sm:flex items-center gap-3">
+            <Link
+              href="/webmail"
+              className="text-[14px] font-medium text-[#434654] hover:text-[#315bdb] px-3.5 py-2 rounded-lg transition-colors"
             >
-              <X className="w-5 h-5" />
-            </button>
+              Sign In
+            </Link>
+            <a
+              href="#get-started"
+              className="inline-flex items-center justify-center text-[14px] bg-[#315bdb] text-white font-medium px-4 py-2 rounded-lg shadow-[0_0_12px_rgba(49,91,219,0.3)] hover:bg-[#274bb7] transition-all active:scale-[0.98]"
+            >
+              Get Started
+            </a>
+          </div>
+
+          {/* Mobile Menu Button */}
+          <button
+            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+            className="md:hidden p-2 rounded-lg text-[#434654] hover:bg-slate-200/60 transition-colors"
+            aria-label="Toggle Menu"
+          >
+            {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+          </button>
+        </div>
+
+        {/* Mobile Nav Dropdown */}
+        {mobileMenuOpen && (
+          <div className="md:hidden bg-white/95 backdrop-blur-xl border-t border-[#dfe3e8] px-6 py-5 space-y-2.5 shadow-2xl animate-in slide-in-from-top-2 duration-200">
+            {['Product', 'Features', 'Security', 'Pricing', 'FAQ'].map((item) => (
+              <a
+                key={item}
+                href={item === 'Product' ? '#showcase' : `#${item.toLowerCase()}`}
+                onClick={() => setMobileMenuOpen(false)}
+                className="block py-2 px-3 rounded-lg text-[15px] font-semibold text-[#181c20] hover:bg-[#cad6ff]/30 hover:text-[#315bdb] transition-colors"
+              >
+                {item}
+              </a>
+            ))}
+            <div className="pt-3 border-t border-slate-100 flex flex-col gap-2.5">
+              <Link
+                href="/webmail"
+                onClick={() => setMobileMenuOpen(false)}
+                className="text-center py-2.5 rounded-xl border border-[#dfe3e8] text-[13.5px] font-semibold text-[#181c20] hover:bg-slate-50 transition-colors"
+              >
+                Sign In to Webmail
+              </Link>
+              <a
+                href="#get-started"
+                onClick={() => setMobileMenuOpen(false)}
+                className="text-center py-2.5 rounded-xl bg-[#315bdb] text-[13.5px] font-bold text-white shadow-md hover:bg-[#274bb7] transition-all"
+              >
+                Get Started
+              </a>
+            </div>
           </div>
         )}
-
-        {/* Right: Quick Action Icons & User Avatar */}
-        <div className="flex items-center gap-0.5 sm:gap-1 relative shrink-0">
-          {/* Mobile Search Icon Toggle */}
-          <button
-            type="button"
-            onClick={() => setIsMobileSearchActive(true)}
-            className="md:hidden p-1.5 rounded-full hover:bg-white/15 text-white transition"
-            title="Search"
-          >
-            <Search className="w-4.5 h-4.5" />
-          </button>
-
-          <button
-            onClick={() => fetchFolderMessages(activeFolder === 'inbox' ? 'INBOX' : activeFolder, token)}
-            disabled={isLoadingMessages}
-            title="Sync / Refresh Mailbox"
-            className="p-1.5 sm:p-2 rounded-full hover:bg-white/15 text-white transition"
-          >
-            <RefreshCw className={`w-4 h-4 ${isLoadingMessages ? 'animate-spin' : ''}`} />
-          </button>
-
-          <button
-            type="button"
-            title="Notifications"
-            className="hidden sm:flex p-2 rounded-full hover:bg-white/15 text-white transition"
-          >
-            <Bell className="w-4 h-4" />
-          </button>
-
-          {userEmail.startsWith('admin@') && (
-            <button
-              onClick={navigateToAdmin}
-              className="p-1.5 sm:p-2 rounded-full hover:bg-white/15 text-white transition"
-              title="Admin Console & DNS Settings"
-            >
-              <Settings className="w-4 h-4" />
-            </button>
-          )}
-
-          {/* User Avatar Circle */}
-          <button
-            onClick={() => setIsProfileOpen(!isProfileOpen)}
-            className="ml-1 sm:ml-2 w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-[#5c2d91] hover:bg-[#4a2377] text-white flex items-center justify-center text-xs font-bold ring-2 ring-white/70 hover:ring-white transition shadow-sm"
-            title="Account Profile"
-          >
-            {userEmail[0]?.toUpperCase() || 'A'}
-          </button>
-
-          {/* User Profile Dropdown Menu */}
-          {isProfileOpen && (
-            <>
-              <div className="fixed inset-0 z-40" onClick={() => setIsProfileOpen(false)} />
-              <div className="absolute right-0 top-12 mt-1 w-80 bg-white rounded-lg shadow-2xl border border-[#edebe9] text-[#201f1e] z-50 overflow-hidden animate-in fade-in duration-150">
-                <div className="p-4 bg-[#f8f9fa] border-b border-[#edebe9] flex items-start gap-3">
-                  <div className="w-11 h-11 rounded-full bg-[#0078d4] flex items-center justify-center text-base font-bold text-white shadow shrink-0">
-                    {userEmail[0]?.toUpperCase() || 'A'}
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <div className="font-semibold text-sm truncate text-[#201f1e]">
-                      {userEmail.startsWith('admin@') ? 'Administrator' : 'Standard User'}
-                    </div>
-                    <div className="text-xs text-[#605e5c] font-mono truncate">{userEmail}</div>
-                    <div className="mt-1 inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-                      {userEmail.startsWith('admin@') ? 'Admin Mailbox' : 'Active Mailbox'}
-                    </div>
-                  </div>
-                  <button onClick={() => setIsProfileOpen(false)} className="text-[#605e5c] hover:text-[#201f1e] transition p-1">
-                    <X className="w-4 h-4" />
-                  </button>
-                </div>
-
-                <div className="p-4 border-b border-[#edebe9] bg-white">
-                  <div className="flex items-center justify-between text-xs mb-1.5">
-                    <span className="text-[#605e5c] font-medium">Mailbox Storage</span>
-                    <span className="font-semibold text-[#201f1e]">10 GB Quota</span>
-                  </div>
-                  <div className="w-full h-2 bg-[#edebe9] rounded-full overflow-hidden">
-                    <div className="w-[2%] h-full bg-[#0078d4] rounded-full"></div>
-                  </div>
-                  <div className="mt-2 text-[11px] text-[#605e5c] flex items-center justify-between">
-                    <span>Domain: <b>{userEmail.includes('@') ? userEmail.split('@')[1] : 'flutterflirt.in'}</b></span>
-                    <span className="text-emerald-600 font-semibold">DNS Verified ✓</span>
-                  </div>
-                </div>
-
-                <div className="p-2 space-y-0.5 bg-white">
-                  {userEmail.startsWith('admin@') && (
-                    <button
-                      onClick={(e) => {
-                        setIsProfileOpen(false);
-                        navigateToAdmin(e);
-                      }}
-                      className="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-[#201f1e] hover:bg-[#f3f2f1] rounded transition text-left"
-                    >
-                      <Settings className="w-4 h-4 text-[#605e5c]" />
-                      <span>Admin Console & DNS</span>
-                    </button>
-                  )}
-                  <button
-                    onClick={() => {
-                      setIsComposeOpen(true);
-                      setIsProfileOpen(false);
-                    }}
-                    className="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-[#201f1e] hover:bg-[#f3f2f1] rounded transition"
-                  >
-                    <Plus className="w-4 h-4 text-[#605e5c]" />
-                    <span>New Mail</span>
-                  </button>
-                </div>
-
-                {/* Sign Out Button */}
-                <div className="p-2 border-t border-[#edebe9] bg-[#faf9f8]">
-                  <button
-                    onClick={handleSignOut}
-                    className="w-full flex items-center justify-center gap-2 py-2 text-xs font-semibold text-rose-600 hover:bg-rose-50 rounded transition"
-                  >
-                    <LogOut className="w-3.5 h-3.5" />
-                    <span>Sign Out</span>
-                  </button>
-                </div>
-              </div>
-            </>
-          )}
-        </div>
       </header>
 
-      {/* Main Layout (Outlook App Rail + Folders + Message List + Reading Canvas) */}
-      <div className="flex flex-1 overflow-hidden relative">
-        {/* Column 0: Outlook Slim Left App Rail (48px) - Desktop (lg+) only */}
-        <aside className="hidden lg:flex w-12 bg-[#f3f2f1] border-r border-[#edebe9] flex-col justify-between items-center py-2 shrink-0 select-none">
-          <div className="flex flex-col items-center gap-2 w-full">
-            {/* Active Mail Icon with Outlook Blue Accent */}
-            <div className="relative w-full flex justify-center py-1">
-              <div className="absolute left-0 top-1 bottom-1 w-0.5 bg-[#0078d4] rounded-r"></div>
-              <button
-                type="button"
-                title="Mail"
-                className="p-2 rounded hover:bg-[#edebe9] text-[#0078d4] transition"
-              >
-                <Mail className="w-5 h-5" />
-              </button>
-            </div>
+      <main className="w-full pt-16">
 
-            {/* Calendar (Coming Soon) */}
-            <button
-              type="button"
-              onClick={() => {
-                setComingSoonModal({
-                  isOpen: true,
-                  title: 'Calendar & Scheduling',
-                  subtitle: 'Seamlessly schedule meetings and sync events with your team',
-                  icon: 'calendar',
-                  phase: 'Phase 3 (Roadmap)',
-                  features: [
-                    'Personal & team shared calendars',
-                    'CalDAV sync with iPhone, Android & Outlook',
-                    'One-click meeting invites & .ics event RSVP',
-                    'Timezone conversion & smart availability scheduling',
-                  ],
-                });
-              }}
-              title="Calendar (Coming Soon)"
-              className="p-2 rounded hover:bg-[#edebe9] text-[#605e5c] hover:text-[#201f1e] transition relative group"
-            >
-              <Calendar className="w-5 h-5" />
-              <span className="absolute left-full ml-2 px-2 py-1 bg-[#201f1e] text-white text-[11px] rounded shadow-lg whitespace-nowrap opacity-0 group-hover:opacity-100 transition pointer-events-none z-50">
-                Calendar (Coming Soon)
-              </span>
-            </button>
+        {/* ═══════════════════════════════════════════════════════════
+            1. HERO SECTION (Perfect Balanced & Equal Split)
+        ═══════════════════════════════════════════════════════════ */}
+        <section className="relative w-full pt-12 pb-20 lg:pt-20 lg:pb-28 px-6 lg:px-12 overflow-hidden bg-[#f6f9fe]">
+          {/* Ambient Glows */}
+          <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[1000px] h-[450px] bg-gradient-to-b from-[#315bdb]/10 via-[#dae2ff]/30 to-transparent blur-3xl pointer-events-none -z-10" />
+          <div className="absolute -top-24 right-10 w-96 h-96 bg-[#315bdb]/20 rounded-full blur-[120px] pointer-events-none -z-10" />
 
-            {/* People & Groups (Coming Soon) */}
-            <button
-              type="button"
-              onClick={() => {
-                setComingSoonModal({
-                  isOpen: true,
-                  title: 'People, Groups & Contacts',
-                  subtitle: 'Centralized address book and team distribution lists',
-                  icon: 'users',
-                  phase: 'Phase 3 (Roadmap)',
-                  features: [
-                    'Company-wide contact directory & custom groups',
-                    'CardDAV contact sync with iOS & Android devices',
-                    'Team distribution lists (sales@, support@, team@)',
-                    'Smart contact search and automatic email auto-complete',
-                  ],
-                });
-              }}
-              title="People & Groups (Coming Soon)"
-              className="p-2 rounded hover:bg-[#edebe9] text-[#605e5c] hover:text-[#201f1e] transition relative group"
-            >
-              <Users className="w-5 h-5" />
-              <span className="absolute left-full ml-2 px-2 py-1 bg-[#201f1e] text-white text-[11px] rounded shadow-lg whitespace-nowrap opacity-0 group-hover:opacity-100 transition pointer-events-none z-50">
-                People & Groups (Coming Soon)
-              </span>
-            </button>
+          <div className="max-w-7xl mx-auto">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-stretch">
 
-            {/* To Do / Tasks (Real Functional) */}
-            <button
-              type="button"
-              onClick={() => setIsTaskPanelOpen(!isTaskPanelOpen)}
-              title="To-Do & Tasks"
-              className={`p-2 rounded hover:bg-[#edebe9] text-[#605e5c] hover:text-[#201f1e] transition relative group ${
-                isTaskPanelOpen ? 'bg-[#edebe9] text-[#0078d4]' : ''
-              }`}
-            >
-              <CheckSquare className="w-5 h-5" />
-              {tasks.filter((t) => !t.completed).length > 0 && (
-                <span className="absolute -top-0.5 -right-0.5 w-4 h-4 rounded-full bg-[#0078d4] text-white text-[9px] font-bold flex items-center justify-center shadow-xs">
-                  {tasks.filter((t) => !t.completed).length}
-                </span>
-              )}
-              <span className="absolute left-full ml-2 px-2 py-1 bg-[#201f1e] text-white text-[11px] rounded shadow-lg whitespace-nowrap opacity-0 group-hover:opacity-100 transition pointer-events-none z-50">
-                To-Do & Tasks ({tasks.filter((t) => !t.completed).length})
-              </span>
-            </button>
-          </div>
+              {/* Left Column: Perfectly Proportioned Executive Copy */}
+              <div className="lg:col-span-6 flex flex-col justify-between items-start text-left w-full space-y-6 lg:space-y-0">
+                {/* Top Block: Status, Heading, Paragraph */}
+                <div className="space-y-4 w-full">
+                  {/* Status Pill */}
+                  <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#f1f4f9] border border-[#dfe3e8]/80 shadow-xs">
+                    <span className="relative flex h-2 w-2">
+                      <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-500 opacity-75" />
+                      <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-600" />
+                    </span>
+                    <span className="font-mono text-[11px] text-[#0340c2] font-bold uppercase tracking-wider">
+                      PRIVATE BUSINESS EMAIL • CUSTOM DOMAIN HOSTING
+                    </span>
+                  </div>
 
-          {/* Bottom Settings Icon */}
-          <div className="w-full flex justify-center">
-            {userEmail.startsWith('admin@') ? (
-              <button
-                type="button"
-                onClick={navigateToAdmin}
-                title="Settings & Admin"
-                className="p-2 rounded hover:bg-[#edebe9] text-[#605e5c] hover:text-[#201f1e] transition"
-              >
-                <Settings className="w-5 h-5" />
-              </button>
-            ) : (
-              <button
-                type="button"
-                onClick={() => setIsProfileOpen(true)}
-                title="Settings"
-                className="p-2 rounded hover:bg-[#edebe9] text-[#605e5c] hover:text-[#201f1e] transition"
-              >
-                <Settings className="w-5 h-5" />
-              </button>
-            )}
-          </div>
-        </aside>
+                  {/* Headline - Balanced Typography */}
+                  <h1 className="text-3xl sm:text-4xl lg:text-[44px] font-extrabold text-[#181c20] tracking-tight leading-[1.16]">
+                    Secure, Private, and{' '}
+                    <span className="whitespace-nowrap">Ad-Free</span>
+                    <br />
+                    <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#0340c2] via-[#315bdb] to-[#515e80]">
+                      Business Email for Your Domain
+                    </span>
+                  </h1>
 
-        {/* Column 1: Outlook Folder Tree Pane (~240px) - Desktop / Tablet (md+) only */}
-        <aside className="hidden md:flex w-56 lg:w-60 bg-[#f8f9fa] border-r border-[#edebe9] flex-col justify-between shrink-0 p-3 select-none text-[#201f1e]">
-          <div>
-            {/* Outlook Signature "+ New mail" Blue Button */}
-            <button
-              onClick={() => setIsComposeOpen(true)}
-              className="w-full flex items-center justify-center gap-2 py-2 px-3.5 mb-3 rounded-full bg-[#0078d4] hover:bg-[#106ebe] text-white text-[13px] font-semibold shadow-sm transition active:scale-[0.98]"
-            >
-              <Plus className="w-4 h-4" />
-              <span>New mail</span>
-            </button>
+                  {/* Supporting Subtitle */}
+                  <p className="text-[15.5px] text-[#515e80] leading-relaxed font-normal">
+                    Create custom domain email addresses (<span className="font-mono text-[#181c20] font-medium">you@yourcompany.com</span>) with guaranteed in-box deliverability, dedicated sovereign servers, and zero ad surveillance.
+                  </p>
+                </div>
 
-            {/* Folders Section */}
-            <div>
-              <div className="px-2 py-1 flex items-center justify-between text-[11px] font-bold text-[#605e5c] uppercase tracking-wider">
-                <span>Folders</span>
-                <ChevronDown className="w-3.5 h-3.5 text-[#a19f9d]" />
-              </div>
+                {/* Middle Block: Feature Proofs */}
+                <div className="space-y-2.5 text-[13.5px] w-full py-2">
+                  <div className="flex items-center gap-3">
+                    <div className="w-5 h-5 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
+                      <Check className="w-3 h-3 stroke-[3]" />
+                    </div>
+                    <span className="text-[#181c20]">
+                      <strong>Verified Deliverability:</strong> Pre-configured SPF, 2048-bit DKIM &amp; DMARC
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-3">
+                    <div className="w-5 h-5 rounded-full bg-[#cad6ff] text-[#315bdb] flex items-center justify-center shrink-0">
+                      <Check className="w-3 h-3 stroke-[3]" />
+                    </div>
+                    <span className="text-[#181c20]">
+                      <strong>Multi-Device Sync:</strong> Fast Webmail, Outlook, Apple Mail &amp; mobile
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-3">
+                    <div className="w-5 h-5 rounded-full bg-slate-200 text-slate-700 flex items-center justify-center shrink-0">
+                      <Check className="w-3 h-3 stroke-[3]" />
+                    </div>
+                    <span className="text-[#181c20]">
+                      <strong>100% Private &amp; Sovereign:</strong> Zero tracking, zero ads, zero AI training
+                    </span>
+                  </div>
+                </div>
 
-              <nav className="mt-1 space-y-0.5">
-                {[
-                  { id: 'inbox', label: 'Inbox', icon: Inbox },
-                  { id: 'drafts', label: 'Drafts', icon: FileText },
-                  { id: 'sent', label: 'Sent Items', icon: Send },
-                  { id: 'archive', label: 'Archive', icon: Archive },
-                  { id: 'junk', label: 'Junk Email', icon: AlertOctagon },
-                  { id: 'trash', label: 'Deleted Items', icon: Trash2 },
-                ].map((f) => {
-                  const Icon = f.icon;
-                  const isActive = activeFolder === f.id;
-                  const badge = getFolderBadge(f.id);
-                  return (
-                    <button
-                      key={f.id}
-                      onClick={() => handleSwitchFolder(f.id)}
-                      className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-md text-[13px] transition ${isActive
-                        ? 'bg-[#edebe9] font-semibold text-[#201f1e]'
-                        : 'text-[#323130] hover:bg-[#edebe9]'
-                        }`}
+                {/* Bottom Block: CTAs and Trust Badges */}
+                <div className="space-y-3.5 w-full">
+                  {/* Action CTA Row */}
+                  <div className="flex flex-col sm:flex-row items-center gap-3.5 w-full sm:w-auto">
+                    <a
+                      href="#get-started"
+                      className="group w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-xl bg-[#315bdb] text-white text-[14.5px] font-semibold shadow-[0_4px_16px_rgba(49,91,219,0.28)] hover:bg-[#274bb7] transition-all active:scale-[0.98]"
                     >
-                      <div className="flex items-center gap-2.5">
-                        <Icon className={`w-4 h-4 ${isActive ? 'text-[#0078d4]' : 'text-[#605e5c]'}`} />
-                        <span>{f.label}</span>
-                      </div>
-                      {badge && badge.count > 0 && (
-                        <span
-                          className={`text-[11px] px-1.5 py-0.2 rounded-full font-bold transition ${
-                            badge.isUnread
-                              ? 'bg-[#0078d4] text-white shadow-xs'
-                              : 'bg-[#0078d4]/10 text-[#0078d4]'
-                          }`}
-                        >
-                          {badge.count}
-                        </span>
-                      )}
-                    </button>
-                  );
-                })}
-              </nav>
-            </div>
-          </div>
+                      <span>Get Started</span>
+                      <ArrowRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-1" />
+                    </a>
+                    <a
+                      href="#showcase"
+                      className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl bg-white text-[#181c20] border border-[#dfe3e8] text-[14.5px] font-semibold shadow-xs hover:bg-[#ebeef3] transition-all"
+                    >
+                      <PlayCircle className="w-4 h-4 text-[#315bdb]" />
+                      <span>Interactive Demo</span>
+                    </a>
+                  </div>
 
-          {/* Sidebar Storage Widget */}
-          <div className="p-2.5 bg-white rounded-lg border border-[#edebe9]">
-            <div className="flex items-center justify-between text-[11px] mb-1">
-              <span className="flex items-center gap-1.5 text-[#605e5c] font-medium">
-                <HardDrive className="w-3.5 h-3.5 text-[#0078d4]" />
-                Mailbox Quota
-              </span>
-              <span className="font-semibold text-[#201f1e]">10 GB</span>
-            </div>
-            <div className="w-full bg-[#edebe9] h-1.5 rounded-full overflow-hidden">
-              <div className="bg-[#0078d4] h-full rounded-full w-[2%]"></div>
-            </div>
-          </div>
-        </aside>
-
-        {/* Column 2: Outlook Message List Pane (Full width on mobile when no email selected, hidden on mobile when reading) */}
-        <section className={`${selectedMessage ? 'hidden md:flex' : 'flex'} w-full md:w-80 lg:w-96 bg-white border-r border-[#edebe9] flex-col shrink-0 select-none`}>
-          {/* Header with Focused / Other (Unread / Flagged) Tabs */}
-          <div className="border-b border-[#edebe9] bg-white">
-            <div className="p-3 pb-1.5 flex items-center justify-between">
-              <span className="font-bold text-base text-[#201f1e] capitalize flex items-center gap-2">
-                {activeFolder === 'trash' ? 'Deleted Items' : activeFolder === 'junk' ? 'Junk Email' : activeFolder === 'sent' ? 'Sent Items' : activeFolder}
-                <span className="text-xs font-normal text-[#605e5c]">
-                  {isLoadingMessages ? '' : `(${filteredMessages.length})`}
-                </span>
-              </span>
-
-              {/* Filter Dropdown Button */}
-              <div className="flex items-center gap-1 text-xs text-[#605e5c] hover:text-[#201f1e] cursor-pointer transition">
-                <Filter className="w-3.5 h-3.5" />
-                <span className="font-medium">Filter</span>
-              </div>
-            </div>
-
-            {/* Outlook Focused / Other / Unread Tab Bar */}
-            <div className="flex items-center px-3 gap-5 text-xs font-semibold text-[#605e5c]">
-              <button
-                onClick={() => setFilterTab('all')}
-                className={`pb-2 transition relative ${filterTab === 'all'
-                  ? 'text-[#201f1e] font-bold'
-                  : 'hover:text-[#201f1e]'
-                  }`}
-              >
-                <span>Focused</span>
-                {filterTab === 'all' && (
-                  <span className="absolute bottom-0 left-0 right-0 h-[2.5px] bg-[#0078d4] rounded-t"></span>
-                )}
-              </button>
-
-              <button
-                onClick={() => setFilterTab('unread')}
-                className={`pb-2 transition relative ${filterTab === 'unread'
-                  ? 'text-[#201f1e] font-bold'
-                  : 'hover:text-[#201f1e]'
-                  }`}
-              >
-                <span>Unread</span>
-                {filterTab === 'unread' && (
-                  <span className="absolute bottom-0 left-0 right-0 h-[2.5px] bg-[#0078d4] rounded-t"></span>
-                )}
-              </button>
-
-              <button
-                onClick={() => setFilterTab('flagged')}
-                className={`pb-2 transition relative ${filterTab === 'flagged'
-                  ? 'text-[#201f1e] font-bold'
-                  : 'hover:text-[#201f1e]'
-                  }`}
-              >
-                <span>Flagged</span>
-                {filterTab === 'flagged' && (
-                  <span className="absolute bottom-0 left-0 right-0 h-[2.5px] bg-[#0078d4] rounded-t"></span>
-                )}
-              </button>
-            </div>
-          </div>
-
-          {/* Email Row List */}
-          <div className="flex-1 overflow-y-auto divide-y divide-[#edebe9]">
-            {isLoadingMessages ? (
-              <div className="p-8 text-center text-[#605e5c] text-xs">
-                <Loader2 className="w-6 h-6 animate-spin mx-auto mb-2 text-[#0078d4]" />
-                Loading messages...
-              </div>
-            ) : filteredMessages.length === 0 ? (
-              <div className="p-8 text-center text-[#605e5c] text-xs">
-                <Mail className="w-8 h-8 mx-auto mb-2 opacity-30 text-[#605e5c]" />
-                No messages found in this folder.
-              </div>
-            ) : (
-              filteredMessages.map((msg) => {
-                const isSelected = selectedMessage?.uid === msg.uid;
-                return (
-                  <div
-                    key={msg.uid}
-                    onClick={() => handleSelectMessage(msg)}
-                    className={`group p-3 cursor-pointer transition relative ${isSelected
-                      ? 'bg-[#f0f6ff] border-l-[3.5px] border-[#0078d4]'
-                      : msg.unread
-                        ? 'bg-white font-medium hover:bg-[#f3f2f1]'
-                        : 'bg-white hover:bg-[#f3f2f1] text-[#323130]'
-                      }`}
-                  >
-                    {/* Row 1: Sender Name & Date */}
-                    <div className="flex items-start justify-between gap-2 mb-0.5">
-                      <div className="flex items-center gap-1.5 min-w-0">
-                        {msg.unread && (
-                          <span className="w-2 h-2 rounded-full bg-[#0078d4] shrink-0" />
-                        )}
-                        <span className={`text-[13px] truncate ${msg.unread ? 'font-bold text-[#201f1e]' : 'font-medium text-[#323130]'}`}>
-                          {msg.from.name || msg.from.address}
-                        </span>
-                      </div>
-                      <span className="text-[11px] text-[#605e5c] shrink-0 font-normal">{msg.date}</span>
+                  {/* Micro-Trust Signals */}
+                  <div className="flex flex-wrap items-center gap-x-3.5 gap-y-1.5 pt-1 text-[#515e80] text-[12px]">
+                    <div className="flex items-center gap-1 text-[#181c20] font-medium">
+                      <ShieldCheck className="w-3.5 h-3.5 text-[#315bdb]" />
+                      <span>Starting at ₹99/mo</span>
                     </div>
-
-                    {/* Row 2: Subject Line */}
-                    <div className={`text-[12.5px] truncate mb-0.5 ${msg.unread ? 'font-semibold text-[#201f1e]' : 'text-[#323130]'}`}>
-                      {msg.subject.match(/^re:\s*/i) ? (
-                        <span className="inline-flex items-center gap-1.5">
-                          <span className="px-1.5 py-0.2 rounded text-[10px] font-semibold bg-[#f3f2f1] text-[#605e5c] border border-[#edebe9]">
-                            Re
-                          </span>
-                          <span className="truncate">{msg.subject.replace(/^re:\s*/i, '')}</span>
-                        </span>
-                      ) : (
-                        msg.subject
-                      )}
+                    <span className="text-slate-300">•</span>
+                    <div className="flex items-center gap-1 text-emerald-700 font-medium">
+                      <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
+                      <span>100% Ad-Free</span>
                     </div>
-
-                    {/* Row 3: Snippet & Hover Quick Actions */}
-                    <div className="flex items-center justify-between text-[11px] text-[#605e5c]">
-                      <span className="truncate max-w-[220px] text-[#605e5c]">
-                        {(() => {
-                          const snip = cleanEmailSnippet(msg.snippet || '', '');
-                          return snip && snip !== msg.subject ? snip : (msg.subject.match(/^re:\s*/i) ? '' : snip || msg.subject);
-                        })()}
-                      </span>
-                      <div className="flex items-center gap-1 shrink-0 opacity-0 group-hover:opacity-100 transition">
-                        <button
-                          type="button"
-                          title="Delete message"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            handleDeleteMessage(msg);
-                          }}
-                          className="p-1 rounded hover:bg-red-50 text-[#605e5c] hover:text-red-600 transition"
-                        >
-                          <Trash2 className="w-3.5 h-3.5" />
-                        </button>
-                        <button
-                          type="button"
-                          title={msg.flagged ? "Remove Flag" : "Flag message"}
-                          onClick={(e) => handleToggleFlag(e, msg)}
-                          className="p-1 rounded hover:bg-[#edebe9] transition"
-                        >
-                          <Flag className={`w-3.5 h-3.5 ${msg.flagged ? 'text-amber-500 fill-amber-500' : 'text-[#605e5c] hover:text-amber-500'}`} />
-                        </button>
-                      </div>
+                    <span className="text-slate-300">•</span>
+                    <div className="flex items-center gap-1 text-[#315bdb] font-medium">
+                      <Zap className="w-3.5 h-3.5" />
+                      <span>Guided DNS Setup</span>
                     </div>
                   </div>
-                );
-              })
-            )}
+                </div>
+              </div>
+
+              {/* Right Column: Equal-Height Interactive Terminal Mockup */}
+              <div className="lg:col-span-6 relative w-full h-full flex flex-col">
+                {/* Soft ambient glow */}
+                <div className="absolute -inset-4 bg-gradient-to-r from-[#315bdb]/15 via-[#cad6ff]/30 to-[#b6c4ff]/30 rounded-2xl blur-xl -z-10" />
+
+                {/* Main Card Container */}
+                <div className="bg-white rounded-2xl border border-[#dfe3e8] shadow-2xl overflow-hidden text-left flex flex-col justify-between h-full">
+                  {/* Card Header Bar */}
+                  <div className="h-11 bg-[#e5e8ed] border-b border-[#dfe3e8] px-5 flex items-center justify-between shrink-0">
+                    <div className="flex items-center gap-2">
+                      <span className="w-3 h-3 rounded-full bg-rose-400 inline-block" />
+                      <span className="w-3 h-3 rounded-full bg-amber-400 inline-block" />
+                      <span className="w-3 h-3 rounded-full bg-emerald-400 inline-block" />
+                      <span className="font-mono text-[11px] text-[#434654] font-medium ml-2">
+                        flutterflirtmail.com
+                      </span>
+                    </div>
+                    <div className="flex items-center gap-2 font-mono text-[11px]">
+                      <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded bg-emerald-100 text-emerald-800 font-semibold border border-emerald-200 text-[10px]">
+                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 animate-pulse" /> TLS 1.3 Active
+                      </span>
+                      <span className="text-[#747686] text-[10px] hidden sm:inline">2048-Bit</span>
+                    </div>
+                  </div>
+
+                  {/* Card Content Body - Perfectly Balanced Equal Layout */}
+                  <div className="p-5 sm:p-6 flex flex-col justify-between flex-1 space-y-3.5">
+                    {/* Priority Email Dispatch Banner */}
+                    <div className="flex items-center justify-between p-2.5 bg-gradient-to-r from-blue-50/90 to-[#cad6ff]/30 rounded-xl border border-[#cad6ff]/80 text-xs">
+                      <div className="flex items-center gap-2.5">
+                        <div className="w-7 h-7 rounded-lg bg-[#315bdb] text-white flex items-center justify-center shadow-xs shrink-0">
+                          <ShieldCheck className="w-4 h-4 text-white" />
+                        </div>
+                        <div>
+                          <div className="font-bold text-[#0340c2] text-[11px] uppercase tracking-wider">Priority Email Dispatch</div>
+                          <div className="text-[10.5px] text-[#515e80]">DKIM Sealed • Zero Third-Party Interception</div>
+                        </div>
+                      </div>
+                      <span className="shrink-0 px-2.5 py-0.5 bg-emerald-50 text-emerald-800 font-mono text-[10px] font-bold rounded-full border border-emerald-200">
+                        100% Ad-Free
+                      </span>
+                    </div>
+
+                    {/* Account Owner Chip */}
+                    <div className="flex items-center justify-between p-2 bg-slate-50 rounded-xl border border-slate-200 text-xs">
+                      <div className="flex items-center gap-2">
+                        <div className="w-6 h-6 rounded-full bg-[#315bdb] text-white flex items-center justify-center font-bold text-[10px] shrink-0">
+                          {heroUser ? heroUser.slice(0, 2).toUpperCase() : 'SJ'}
+                        </div>
+                        <span className="font-semibold text-slate-800">{heroName || 'Sarah Jenkins'}</span>
+                        <span className="text-slate-400 hidden sm:inline">• Director of Ops</span>
+                      </div>
+                      <span className="font-mono text-emerald-700 font-bold text-[10.5px] flex items-center gap-1">
+                        <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" /> DNS Ready
+                      </span>
+                    </div>
+
+                    {/* Interactive Email Builder Input */}
+                    <div className="space-y-1.5">
+                      <div className="flex items-center justify-between text-[11px] font-semibold text-[#515e80]">
+                        <span className="uppercase tracking-wider">Configure Custom Mailbox</span>
+                        <span className="text-slate-400 font-mono text-[10.5px]">Instant Allocation</span>
+                      </div>
+
+                      {/* Unified Sleek Input Bar */}
+                      <div className="flex flex-col sm:flex-row items-stretch sm:items-center rounded-xl border border-[#dfe3e8] bg-[#f8fafc] p-1 focus-within:border-[#315bdb] focus-within:ring-2 focus-within:ring-[#315bdb]/15 focus-within:bg-white transition-all gap-1">
+                        <div className="flex items-center gap-2 px-2.5 py-1.5 flex-1 bg-white sm:bg-transparent rounded-lg sm:rounded-none border sm:border-0 border-slate-200">
+                          <AtSign className="w-3.5 h-3.5 text-[#315bdb] shrink-0" />
+                          <input
+                            type="text"
+                            value={heroUser}
+                            onChange={(e) => setHeroUser(e.target.value.toLowerCase().trim())}
+                            placeholder="username"
+                            className="w-full bg-transparent font-mono text-[13px] font-semibold text-[#181c20] focus:outline-none"
+                          />
+                        </div>
+                        <span className="hidden sm:inline text-slate-400 font-mono font-medium px-1 text-xs">@</span>
+                        <div className="flex items-center justify-between px-2.5 py-1.5 flex-1 bg-white sm:bg-transparent rounded-lg sm:rounded-none border sm:border-0 border-slate-200">
+                          <input
+                            type="text"
+                            value={heroDomain}
+                            onChange={(e) => setHeroDomain(e.target.value.toLowerCase().trim())}
+                            placeholder="company.com"
+                            className="w-full bg-transparent font-mono text-[13px] font-bold text-[#0340c2] focus:outline-none"
+                          />
+                          <Check className="w-3.5 h-3.5 text-emerald-600 shrink-0 ml-1" strokeWidth={3} />
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Live Generated Mailbox Card */}
+                    <div className="p-3 rounded-xl bg-gradient-to-br from-[#315bdb]/5 via-[#cad6ff]/15 to-white border border-[#cad6ff] flex items-center justify-between gap-3">
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <div className="w-9 h-9 rounded-xl bg-[#315bdb] text-white flex items-center justify-center font-bold text-[12px] shadow-xs shrink-0">
+                          {heroUser ? heroUser.slice(0, 2).toUpperCase() : 'FF'}
+                        </div>
+                        <div className="min-w-0">
+                          <div className="font-mono text-[13px] sm:text-[14px] font-bold text-[#181c20] truncate">
+                            {heroUser || 'sarah'}@{heroDomain || 'yourcompany.com'}
+                          </div>
+                          <div className="text-[11px] text-[#515e80] flex items-center gap-2 mt-0.5">
+                            <span className="flex items-center gap-1 text-emerald-600 font-medium">
+                              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                              Active &amp; Ready
+                            </span>
+                            <span>•</span>
+                            <span>Primary Alias</span>
+                          </div>
+                        </div>
+                      </div>
+                      <span className="shrink-0 px-2.5 py-1 bg-emerald-50 text-emerald-800 rounded-full font-mono text-[10px] font-bold border border-emerald-200">
+                        DKIM Verified
+                      </span>
+                    </div>
+
+                    {/* Clean Horizontal Specs Row */}
+                    <div className="grid grid-cols-3 gap-2 text-center">
+                      <div className="p-2 rounded-xl bg-[#f8fafc] border border-slate-200/80">
+                        <div className="text-[9.5px] uppercase text-[#747686] font-semibold tracking-wider">Storage</div>
+                        <div className="text-[12px] font-bold text-[#181c20] mt-0.5">10 GB / Box</div>
+                      </div>
+                      <div className="p-2 rounded-xl bg-[#f8fafc] border border-slate-200/80">
+                        <div className="text-[9.5px] uppercase text-[#747686] font-semibold tracking-wider">Encryption</div>
+                        <div className="text-[12px] font-bold text-[#181c20] mt-0.5">TLS 1.3 Strict</div>
+                      </div>
+                      <div className="p-2 rounded-xl bg-[#f8fafc] border border-slate-200/80">
+                        <div className="text-[9.5px] uppercase text-[#747686] font-semibold tracking-wider">Privacy</div>
+                        <div className="text-[12px] font-bold text-emerald-700 mt-0.5">Zero Ads</div>
+                      </div>
+                    </div>
+
+                    {/* Launch Action Button */}
+                    <a
+                      href="#get-started"
+                      className="w-full py-3 bg-[#315bdb] hover:bg-[#274bb7] text-white rounded-xl text-[14px] font-semibold transition-all active:scale-[0.98] shadow-[0_4px_16px_rgba(49,91,219,0.28)] flex items-center justify-center gap-2 group cursor-pointer"
+                    >
+                      <span>Create Business Mailbox</span>
+                      <ArrowRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-1" />
+                    </a>
+
+                    {/* Sleek Sub-Seal Information */}
+                    <div className="pt-2 border-t border-[#dfe3e8]/70 flex items-center justify-between text-[10.5px] font-mono text-[#747686]">
+                      <div className="flex items-center gap-1.5">
+                        <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
+                        <span>SPF, 2048-bit DKIM &amp; DMARC Enforced</span>
+                      </div>
+                      <span className="text-slate-400">Encrypted Sync</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+            </div>
           </div>
         </section>
 
-        {/* Column 3: Outlook Reading Canvas (Full width on mobile when reading, hidden on mobile when viewing list) */}
-        <main className={`${selectedMessage ? 'flex' : 'hidden md:flex'} flex-1 bg-white flex-col overflow-hidden`}>
-          {selectedMessage ? (
-            <div className="flex flex-1 flex-col h-full overflow-hidden">
-              {/* Outlook Command Ribbon Toolbar */}
-              <div className="px-3 sm:px-4 py-1.5 border-b border-[#edebe9] bg-[#faf9f8] flex items-center justify-between gap-2 shrink-0 select-none overflow-x-auto no-scrollbar">
-                <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
-                  {/* Mobile Back Button */}
-                  <button
-                    type="button"
-                    onClick={() => setSelectedMessage(null)}
-                    className="md:hidden inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold rounded bg-[#edebe9] hover:bg-[#e1dfdd] text-[#201f1e] transition mr-1 shrink-0"
-                    title="Back to inbox"
-                  >
-                    <ChevronLeft className="w-3.5 h-3.5" />
-                    <span>Back</span>
-                  </button>
+        {/* ═══════════════════════════════════════════════════════════
+            2. PRODUCT SHOWCASE (Live Animated Interactive Webmail Client)
+        ═══════════════════════════════════════════════════════════ */}
+        <section id="showcase" className="relative w-full py-24 px-6 lg:px-12 bg-white overflow-hidden">
+          {/* Animated Ambient Glows */}
+          <div className="absolute top-1/4 -left-32 w-[600px] h-[600px] bg-gradient-to-tr from-[#315bdb]/15 via-sky-300/10 to-transparent rounded-full blur-3xl pointer-events-none animate-pulse" style={{ animationDuration: '7s' }} />
+          <div className="absolute bottom-10 -right-32 w-[600px] h-[600px] bg-gradient-to-bl from-purple-500/15 via-[#315bdb]/10 to-transparent rounded-full blur-3xl pointer-events-none animate-pulse" style={{ animationDuration: '9s' }} />
 
-                  <button
-                    type="button"
-                    onClick={() => handleReplyToMessage(selectedMessage)}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded bg-[#0078d4] hover:bg-[#106ebe] text-white shadow-sm transition shrink-0"
-                  >
-                    <Reply className="w-3.5 h-3.5" />
-                    <span>Reply</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => handleForwardMessage(selectedMessage)}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded hover:bg-[#edebe9] text-[#201f1e] transition shrink-0"
-                  >
-                    <Forward className="w-3.5 h-3.5 text-[#605e5c]" />
-                    <span>Forward</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => handleDeleteMessage(selectedMessage)}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded hover:bg-red-50 text-red-600 transition shrink-0"
-                    title="Delete message"
-                  >
-                    <Trash2 className="w-3.5 h-3.5 text-red-500" />
-                    <span>Delete</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={(e) => handleToggleRead(e, selectedMessage)}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded hover:bg-[#edebe9] text-[#201f1e] transition shrink-0"
-                  >
-                    <Mail className="w-3.5 h-3.5 text-[#605e5c]" />
-                    <span>{selectedMessage.unread ? 'Mark Read' : 'Mark Unread'}</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={(e) => handleToggleFlag(e, selectedMessage)}
-                    className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded transition shrink-0 ${selectedMessage.flagged
-                      ? 'bg-amber-50 text-amber-700'
-                      : 'hover:bg-[#edebe9] text-[#201f1e]'
-                      }`}
-                  >
-                    <Flag className={`w-3.5 h-3.5 ${selectedMessage.flagged ? 'fill-amber-500 text-amber-500' : 'text-[#605e5c]'}`} />
-                    <span>{selectedMessage.flagged ? 'Flagged' : 'Flag'}</span>
-                  </button>
-                </div>
-
-                <div className="text-right text-[#605e5c] text-xs font-medium shrink-0">
-                  {selectedMessage.date}
-                </div>
+          <div className="max-w-7xl mx-auto space-y-8 relative z-10">
+            <div className="text-center max-w-2xl mx-auto">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#e8edff] text-[#0340c2] font-mono text-[11px] mb-2.5 font-bold border border-[#cad6ff]">
+                <span className="relative flex h-2 w-2">
+                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#315bdb] opacity-75" />
+                  <span className="relative inline-flex rounded-full h-2 w-2 bg-[#315bdb]" />
+                </span>
+                <span>INTERACTIVE WEBMAIL</span>
               </div>
+              <h2 className="text-2xl sm:text-3xl font-bold text-[#181c20] mb-2 tracking-tight">
+                Designed for Your Entire Email Workflow.
+              </h2>
+              <p className="text-[14.5px] text-[#515e80] max-w-md mx-auto leading-relaxed">
+                Test drive the live webmail client. Click any folder, task, or compose message.
+              </p>
+            </div>
 
-              {/* Message Header & Content Scroll Canvas */}
-              <div ref={readingCanvasRef} className="flex-1 overflow-y-auto">
-                <div className="max-w-5xl mx-auto p-4 sm:p-6 lg:p-8 space-y-4">
-                  {/* Subject Title */}
-                  <div className="border-b border-[#edebe9] pb-4">
-                    <div className="flex items-start justify-between gap-4">
-                      <div className="flex items-center gap-2.5 flex-wrap">
-                        {selectedMessage.subject && /^re:\s*/i.test(selectedMessage.subject) && (
-                          <span className="px-2 py-0.5 rounded text-xs font-semibold bg-[#f3f2f1] text-[#605e5c] border border-[#edebe9] shrink-0">
-                            Re
-                          </span>
-                        )}
-                        <h1 className="text-xl sm:text-2xl font-bold text-[#201f1e] leading-snug tracking-tight">
-                          {(selectedMessage.subject || '(No Subject)').replace(/^re:\s*/i, '')}
-                        </h1>
+            {/* Interactive Desktop Webmail Simulator Container with Glowing Animated Rim */}
+            <div className="relative p-[1.5px] rounded-2xl bg-gradient-to-r from-[#315bdb]/40 via-[#60a5fa]/60 to-[#a855f7]/40 shadow-[0_20px_50px_rgba(49,91,219,0.15)] transition-all">
+              <div className="rounded-2xl bg-white overflow-hidden text-left border border-slate-200">
+                {/* App Titlebar */}
+                <div className="h-12 bg-[#ebeef3] border-b border-[#dfe3e8] px-3 sm:px-6 flex items-center justify-between gap-2 sm:gap-4 select-none">
+                  <div className="flex items-center gap-2 min-w-0">
+                    {/* Hamburger Button for Mobile Simulator Drawer */}
+                    <button
+                      onClick={() => setWebmailSidebarOpen(!webmailSidebarOpen)}
+                      className="sm:hidden p-1.5 rounded-lg bg-white border border-slate-300 text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer shadow-2xs shrink-0 flex items-center gap-1.5"
+                      aria-label="Toggle Webmail Navigation"
+                      title="Open Webmail Menu"
+                    >
+                      {webmailSidebarOpen ? <X className="w-3.5 h-3.5 text-rose-600" /> : <Menu className="w-3.5 h-3.5 text-[#315bdb]" />}
+                      <span className="text-[11px] font-bold text-slate-700">Menu</span>
+                    </button>
+
+                    <div className="hidden xs:flex items-center gap-1.5">
+                      <span className="w-2.5 h-2.5 rounded-full bg-rose-400 inline-block" />
+                      <span className="w-2.5 h-2.5 rounded-full bg-amber-400 inline-block" />
+                      <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 inline-block" />
+                    </div>
+
+                    <span className="font-mono text-[11px] text-[#434654] font-medium ml-1 truncate max-w-[130px] xs:max-w-none">
+                      webmail — {heroUser || 'sarah'}@{heroDomain || 'yourcompany.com'}
+                    </span>
+                  </div>
+
+                  {/* Pulsing Live Simulator Indicator */}
+                  <div className="hidden md:inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-[10.5px] font-mono font-bold border border-emerald-300 shadow-xs">
+                    <span className="relative flex h-2 w-2">
+                      <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-500 opacity-75" />
+                      <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-600" />
+                    </span>
+                    <span>LIVE SIMULATOR ACTIVE</span>
+                  </div>
+
+                  {/* Right Quick Controls */}
+                  <div className="flex items-center gap-2 text-slate-600 shrink-0">
+                    <button
+                      onClick={() => triggerShowcaseToast('✓ All mailboxes and DNS records synced in real time.')}
+                      className="p-1.5 hover:bg-slate-200 rounded-lg transition-colors cursor-pointer"
+                      title="Refresh Mailbox"
+                    >
+                      <RefreshCw className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+                    </button>
+                    <div className="h-4 w-px bg-slate-300" />
+                    <div className="flex items-center gap-1.5 sm:gap-2">
+                      <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-[#315bdb] text-white flex items-center justify-center font-bold text-[10px] sm:text-[11px]">
+                        {heroUser ? heroUser.slice(0, 2).toUpperCase() : 'SJ'}
                       </div>
-                      <span className="text-xs px-2.5 py-1 rounded-full font-medium bg-[#f3f2f1] text-[#605e5c] border border-[#edebe9] shrink-0 capitalize">
-                        {activeFolder === 'sent' ? 'Sent Items' : activeFolder === 'trash' ? 'Deleted' : activeFolder === 'junk' ? 'Junk' : activeFolder}
+                      <span className="font-semibold text-[11.5px] sm:text-[12.5px] text-[#181c20] hidden md:inline">
+                        {heroName || 'Sarah Jenkins'}
                       </span>
                     </div>
                   </div>
+                </div>
 
-                  {/* Sender & Recipient Metadata Card */}
-                  <div className="bg-[#faf9f8] p-3.5 sm:p-4 rounded-xl border border-[#edebe9] space-y-3">
-                    <div className="flex items-start justify-between gap-3">
-                      <div className="flex items-center gap-3">
-                        {/* Outlook 365 Initial Avatar Circle */}
-                        <div className="w-10 h-10 rounded-full bg-gradient-to-br from-[#0078d4] to-[#005a9e] text-white flex items-center justify-center font-bold text-sm shadow-xs shrink-0">
-                          {(selectedMessage.from.name || selectedMessage.from.address || 'U')[0]?.toUpperCase()}
-                        </div>
-                        <div className="min-w-0">
-                          <div className="flex items-center gap-2 flex-wrap">
-                            <span className="font-bold text-[#201f1e] text-[15px] truncate">
-                              {selectedMessage.from.name || selectedMessage.from.address}
-                            </span>
-                            <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
-                              <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
-                              Verified
-                            </span>
-                          </div>
-                          <div className="text-xs text-[#605e5c] mt-0.5 flex items-center gap-2 flex-wrap">
-                            <span className="font-mono text-[#444241]">&lt;{selectedMessage.from.address}&gt;</span>
-                            <span className="text-[#a19f9d]">•</span>
+                {/* Main Webmail Interface Workspace */}
+                <div className="grid grid-cols-12 min-h-[580px] bg-white relative overflow-hidden">
+
+                  {/* ── MOBILE SLIDE-IN DRAWER (HAMBURGER MENU) ── */}
+                  {webmailSidebarOpen && (
+                    <div className="sm:hidden absolute inset-0 z-30 bg-slate-900/50 backdrop-blur-xs flex animate-in fade-in duration-150">
+                      <div className="w-[84%] max-w-[290px] bg-[#f8fafc] h-full p-4 border-r border-[#dfe3e8] shadow-2xl flex flex-col justify-between overflow-y-auto animate-in slide-in-from-left duration-200">
+                        <div className="space-y-4">
+                          {/* Drawer Header */}
+                          <div className="flex items-center justify-between pb-3 border-b border-slate-200">
+                            <div className="flex items-center gap-2">
+                              <div className="w-7 h-7 rounded-lg bg-[#315bdb] flex items-center justify-center text-white font-bold text-xs">
+                                FF
+                              </div>
+                              <span className="font-bold text-[13.5px] text-[#181c20]">Mail Navigation</span>
+                            </div>
                             <button
-                              type="button"
-                              onClick={() => setShowDetailsDropdown((prev) => !prev)}
-                              className="inline-flex items-center gap-1 text-[#605e5c] hover:text-[#0078d4] font-medium transition cursor-pointer"
+                              onClick={() => setWebmailSidebarOpen(false)}
+                              className="p-1.5 rounded-lg hover:bg-slate-200 text-slate-500 cursor-pointer"
                             >
-                              <span>to me</span>
-                              {showDetailsDropdown ? (
-                                <ChevronUp className="w-3 h-3" />
-                              ) : (
-                                <ChevronDown className="w-3 h-3" />
-                              )}
+                              <X className="w-4 h-4" />
+                            </button>
+                          </div>
+
+                          {/* Compose Button */}
+                          <button
+                            onClick={() => {
+                              setShowcaseComposeOpen(true);
+                              setWebmailSidebarOpen(false);
+                            }}
+                            className="w-full py-2.5 px-4 rounded-xl bg-[#315bdb] hover:bg-[#274bb7] text-white text-[13.5px] font-semibold flex items-center justify-center gap-2 shadow-sm transition-all active:scale-[0.98] cursor-pointer"
+                          >
+                            <Plus className="w-4 h-4" />
+                            <span>New Message</span>
+                          </button>
+
+                          {/* Mail Folders */}
+                          <div className="space-y-1">
+                            <div className="px-2 pb-1 text-[10.5px] uppercase tracking-wider font-bold text-slate-400">
+                              Mail Folders
+                            </div>
+
+                            {[
+                              { id: 'inbox' as const, label: 'Inbox', icon: Inbox, badge: '3', defaultEmailId: 1 },
+                              { id: 'starred' as const, label: 'Starred', icon: Star, badge: '2', defaultEmailId: 1 },
+                              { id: 'sent' as const, label: 'Sent Mail', icon: Send, badge: '1', defaultEmailId: 4 },
+                              { id: 'drafts' as const, label: 'Drafts', icon: FileText, badge: '1', defaultEmailId: 5 },
+                              { id: 'trash' as const, label: 'Trash', icon: Trash2, badge: '1', defaultEmailId: 6 },
+                            ].map((folder) => {
+                              const isActive = showcaseTab === 'inbox' && showcaseEmailFolder === folder.id;
+                              return (
+                                <button
+                                  key={folder.id}
+                                  onClick={() => {
+                                    setShowcaseTab('inbox');
+                                    setShowcaseEmailFolder(folder.id);
+                                    setSelectedEmailId(folder.defaultEmailId);
+                                    setMobileReadingPane(false);
+                                    setWebmailSidebarOpen(false);
+                                  }}
+                                  className={`w-full px-3 py-2.5 rounded-lg text-[13px] font-medium flex items-center justify-between transition-colors cursor-pointer ${isActive
+                                    ? 'bg-[#cad6ff]/50 text-[#0340c2] font-semibold'
+                                    : 'text-slate-700 hover:bg-slate-200/60'
+                                    }`}
+                                >
+                                  <div className="flex items-center gap-2.5">
+                                    <folder.icon className={`w-4 h-4 ${isActive ? 'text-[#315bdb]' : 'text-slate-500'}`} />
+                                    <span>{folder.label}</span>
+                                  </div>
+                                  {folder.badge && (
+                                    <span className={`px-2 py-0.5 rounded-full text-[10.5px] font-bold ${isActive ? 'bg-[#315bdb] text-white' : 'bg-slate-200 text-slate-700'
+                                      }`}>
+                                      {folder.badge}
+                                    </span>
+                                  )}
+                                </button>
+                              );
+                            })}
+                          </div>
+
+                          {/* Integrated Apps */}
+                          <div className="space-y-1 pt-2 border-t border-slate-200">
+                            <div className="px-2 pb-1 text-[10.5px] uppercase tracking-wider font-bold text-slate-400">
+                              Workspace Apps
+                            </div>
+
+                            <button
+                              onClick={() => {
+                                setShowcaseTab('todo');
+                                setWebmailSidebarOpen(false);
+                              }}
+                              className={`w-full px-3 py-2.5 rounded-lg text-[13px] font-medium flex items-center justify-between transition-colors cursor-pointer ${showcaseTab === 'todo'
+                                ? 'bg-emerald-100 text-emerald-900 font-semibold'
+                                : 'text-slate-700 hover:bg-slate-200/60'
+                                }`}
+                            >
+                              <div className="flex items-center gap-2.5">
+                                <CheckSquare className={`w-4 h-4 ${showcaseTab === 'todo' ? 'text-emerald-700' : 'text-slate-500'}`} />
+                                <span>To-Do &amp; Tasks</span>
+                              </div>
+                              <span className="px-2 py-0.5 rounded-full text-[10.5px] font-bold bg-emerald-600 text-white">
+                                {showcaseTasks.filter(t => !t.completed).length}
+                              </span>
+                            </button>
+
+                            <button
+                              onClick={() => {
+                                setShowcaseTab('calendar');
+                                setWebmailSidebarOpen(false);
+                              }}
+                              className={`w-full px-3 py-2.5 rounded-lg text-[13px] font-medium flex items-center justify-between transition-colors cursor-pointer ${showcaseTab === 'calendar'
+                                ? 'bg-slate-200 text-[#181c20] font-semibold'
+                                : 'text-slate-700 hover:bg-slate-200/60'
+                                }`}
+                            >
+                              <div className="flex items-center gap-2.5">
+                                <Calendar className={`w-4 h-4 ${showcaseTab === 'calendar' ? 'text-[#315bdb]' : 'text-slate-500'}`} />
+                                <span>Calendar</span>
+                              </div>
+                              <span className="text-[9.5px] bg-slate-200/80 text-slate-700 font-semibold px-2 py-0.5 rounded-full border border-slate-300">
+                                Coming Soon
+                              </span>
+                            </button>
+
+                            <button
+                              onClick={() => {
+                                setShowcaseTab('contacts');
+                                setWebmailSidebarOpen(false);
+                              }}
+                              className={`w-full px-3 py-2.5 rounded-lg text-[13px] font-medium flex items-center justify-between transition-colors cursor-pointer ${showcaseTab === 'contacts'
+                                ? 'bg-slate-200 text-[#181c20] font-semibold'
+                                : 'text-slate-700 hover:bg-slate-200/60'
+                                }`}
+                            >
+                              <div className="flex items-center gap-2.5">
+                                <Users className={`w-4 h-4 ${showcaseTab === 'contacts' ? 'text-[#315bdb]' : 'text-slate-500'}`} />
+                                <span>Team Directory</span>
+                              </div>
+                              <span className="text-[9.5px] bg-slate-200/80 text-slate-700 font-semibold px-2 py-0.5 rounded-full border border-slate-300">
+                                Coming Soon
+                              </span>
                             </button>
                           </div>
                         </div>
-                      </div>
 
-                      {/* Header Quick Actions */}
-                      <div className="flex items-center gap-1 shrink-0">
-                        <span className="text-xs text-[#605e5c] font-medium hidden sm:inline mr-2">
-                          {selectedMessage.date}
-                        </span>
-                        <button
-                          type="button"
-                          onClick={() => handleReplyToMessage(selectedMessage)}
-                          className="p-1.5 rounded-md hover:bg-[#edebe9] text-[#605e5c] hover:text-[#201f1e] transition"
-                          title="Reply"
-                        >
-                          <Reply className="w-4 h-4" />
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => handleForwardMessage(selectedMessage)}
-                          className="p-1.5 rounded-md hover:bg-[#edebe9] text-[#605e5c] hover:text-[#201f1e] transition"
-                          title="Forward"
-                        >
-                          <Forward className="w-4 h-4" />
-                        </button>
-                      </div>
-                    </div>
-
-                    {/* Expandable Header Envelope Details */}
-                    {showDetailsDropdown && (
-                      <div className="mt-3 pt-3 border-t border-[#edebe9] text-xs space-y-1.5 text-[#605e5c]">
-                        <div className="grid grid-cols-[70px_1fr] gap-2">
-                          <span className="font-semibold text-[#201f1e]">From:</span>
-                          <span className="font-mono text-[#323130]">{selectedMessage.from.name ? `${selectedMessage.from.name} <${selectedMessage.from.address}>` : selectedMessage.from.address}</span>
-                        </div>
-                        <div className="grid grid-cols-[70px_1fr] gap-2">
-                          <span className="font-semibold text-[#201f1e]">To:</span>
-                          <span className="font-mono text-[#323130]">
-                            {selectedMessage.to && selectedMessage.to.length > 0
-                              ? selectedMessage.to.map((t) => t.name ? `${t.name} <${t.address}>` : t.address).join(', ')
-                              : userEmail}
-                          </span>
-                        </div>
-                        <div className="grid grid-cols-[70px_1fr] gap-2">
-                          <span className="font-semibold text-[#201f1e]">Date:</span>
-                          <span className="text-[#323130]">{selectedMessage.date}</span>
-                        </div>
-                        <div className="grid grid-cols-[70px_1fr] gap-2">
-                          <span className="font-semibold text-[#201f1e]">Subject:</span>
-                          <span className="text-[#323130] font-medium">{selectedMessage.subject}</span>
-                        </div>
-                        <div className="grid grid-cols-[70px_1fr] gap-2 items-center pt-1">
-                          <span className="font-semibold text-[#201f1e]">Security:</span>
-                          <div className="flex items-center gap-2 flex-wrap">
-                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 text-[11px] font-medium border border-emerald-200">
-                              <ShieldCheck className="w-3 h-3 text-emerald-600" />
-                              SPF: {selectedMessage.security?.spf?.toUpperCase() || 'PASS'}
-                            </span>
-                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 text-[11px] font-medium border border-emerald-200">
-                              <ShieldCheck className="w-3 h-3 text-emerald-600" />
-                              DKIM: {selectedMessage.security?.dkim?.toUpperCase() || 'PASS'}
-                            </span>
-                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 text-[11px] font-medium border border-emerald-200">
-                              <ShieldCheck className="w-3 h-3 text-emerald-600" />
-                              DMARC: {selectedMessage.security?.dmarc?.toUpperCase() || 'PASS'}
-                            </span>
+                        {/* Storage Indicator */}
+                        <div className="p-3 bg-white rounded-xl border border-slate-200/80 space-y-1.5 mt-4">
+                          <div className="flex items-center justify-between text-[11px] font-semibold text-slate-700">
+                            <span>Encrypted Storage</span>
+                            <span className="text-[#315bdb]">4.2 GB / 50 GB</span>
+                          </div>
+                          <div className="w-full bg-slate-100 h-1.5 rounded-full overflow-hidden">
+                            <div className="bg-[#315bdb] h-full w-[8%]" />
                           </div>
                         </div>
                       </div>
-                    )}
-                  </div>
 
-                  {/* Email Body Canvas */}
-                  <div className="pt-1">
-                    {selectedMessage.bodyHtml ? (
-                      <EmailHtmlViewer html={selectedMessage.bodyHtml} />
-                    ) : (
-                      <div className="p-12 text-center text-[#605e5c] text-sm bg-white rounded-lg border border-[#edebe9]">
-                        <Loader2 className="w-6 h-6 animate-spin mx-auto mb-2 text-[#0078d4]" />
-                        <span>Loading message content...</span>
-                      </div>
-                    )}
-                  </div>
+                      {/* Backdrop Click Dismiss */}
+                      <div className="flex-1" onClick={() => setWebmailSidebarOpen(false)} />
+                    </div>
+                  )}
 
-                  {/* Attachments Section (Outlook / Gmail Style) */}
-                  {selectedMessage.attachments && selectedMessage.attachments.length > 0 && (
-                    <div className="mt-6 pt-4 border-t border-[#edebe9]">
-                      <div className="flex items-center justify-between mb-2.5">
-                        <div className="flex items-center gap-2">
-                          <Paperclip className="w-4 h-4 text-[#0078d4]" />
-                          <span className="text-xs font-semibold text-[#201f1e]">
-                            Attachments ({selectedMessage.attachments.length})
-                          </span>
+                  {/* ── Left Sidebar (Permanent Desktop/Tablet Navigation Rail) ── */}
+                  <div className="hidden sm:flex sm:col-span-4 lg:col-span-3 border-r border-[#dfe3e8] bg-[#f8fafc] p-3 sm:p-4 flex-col justify-between">
+                    <div className="space-y-4">
+                      {/* Compose Button */}
+                      <button
+                        onClick={() => setShowcaseComposeOpen(true)}
+                        className="w-full py-2.5 px-4 rounded-xl bg-[#315bdb] hover:bg-[#274bb7] text-white text-[13.5px] font-semibold flex items-center justify-center gap-2 shadow-sm transition-all active:scale-[0.98] cursor-pointer"
+                      >
+                        <Plus className="w-4 h-4" />
+                        <span>New Message</span>
+                      </button>
+
+                      {/* Mail Folders (Dynamic Counts & Clickable) */}
+                      <div className="space-y-1">
+                        <div className="px-2 pb-1 text-[10.5px] uppercase tracking-wider font-bold text-slate-400">
+                          Mail Folders
                         </div>
-                      </div>
 
-                      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5">
-                        {selectedMessage.attachments.map((att, idx) => {
-                          const isImg = att.contentType?.startsWith('image/') || /\.(png|jpe?g|gif|webp|svg)$/i.test(att.filename);
+                        {[
+                          { id: 'inbox' as const, label: 'Inbox', icon: Inbox, badge: '3', defaultEmailId: 1 },
+                          { id: 'starred' as const, label: 'Starred', icon: Star, badge: '2', defaultEmailId: 1 },
+                          { id: 'sent' as const, label: 'Sent Mail', icon: Send, badge: '1', defaultEmailId: 4 },
+                          { id: 'drafts' as const, label: 'Drafts', icon: FileText, badge: '1', defaultEmailId: 5 },
+                          { id: 'trash' as const, label: 'Trash', icon: Trash2, badge: '1', defaultEmailId: 6 },
+                        ].map((folder) => {
+                          const isActive = showcaseTab === 'inbox' && showcaseEmailFolder === folder.id;
                           return (
-                            <div
-                              key={idx}
-                              className="group relative flex items-center gap-2.5 p-2.5 rounded-lg border border-[#e1dfdd] bg-[#faf9f8] hover:bg-[#f3f2f1] hover:border-[#c8c6c4] transition shadow-xs"
+                            <button
+                              key={folder.id}
+                              onClick={() => {
+                                setShowcaseTab('inbox');
+                                setShowcaseEmailFolder(folder.id);
+                                setSelectedEmailId(folder.defaultEmailId);
+                                setMobileReadingPane(false);
+                              }}
+                              className={`w-full px-3 py-2 rounded-lg text-[13px] font-medium flex items-center justify-between transition-colors cursor-pointer ${isActive
+                                ? 'bg-[#cad6ff]/50 text-[#0340c2] font-semibold'
+                                : 'text-slate-700 hover:bg-slate-200/60'
+                                }`}
                             >
-                              {/* Thumbnail or File Icon */}
-                              {isImg && (att.dataUrl || att.downloadUrl) ? (
-                                <div className="w-12 h-12 rounded-md overflow-hidden bg-white border border-[#edebe9] shrink-0 flex items-center justify-center">
-                                  <img
-                                    src={att.dataUrl || att.downloadUrl}
-                                    alt={att.filename}
-                                    className="w-full h-full object-cover"
-                                  />
-                                </div>
-                              ) : (
-                                <div className="w-12 h-12 rounded-md bg-[#e1dfdd] flex items-center justify-center text-[#605e5c] shrink-0">
-                                  <FileText className="w-6 h-6 text-[#0078d4]" />
-                                </div>
-                              )}
-
-                              {/* Filename & Size */}
-                              <div className="min-w-0 flex-1">
-                                <div
-                                  className="text-xs font-medium text-[#201f1e] truncate"
-                                  title={att.filename}
-                                >
-                                  {att.filename}
-                                </div>
-                                <div className="text-[11px] text-[#605e5c] mt-0.5">
-                                  {att.size || 'Attachment'}
-                                </div>
+                              <div className="flex items-center gap-2.5">
+                                <folder.icon className={`w-4 h-4 ${isActive ? 'text-[#315bdb]' : 'text-slate-500'}`} />
+                                <span>{folder.label}</span>
                               </div>
-
-                              {/* Download Link/Button */}
-                              {(att.downloadUrl || att.dataUrl) && (
-                                <a
-                                  href={att.downloadUrl || att.dataUrl}
-                                  download={att.filename}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                  className="p-1.5 rounded-md hover:bg-[#edebe9] text-[#605e5c] hover:text-[#0078d4] transition shrink-0"
-                                  title={`Download ${att.filename}`}
-                                >
-                                  <Download className="w-4 h-4" />
-                                </a>
+                              {folder.badge && (
+                                <span className={`px-2 py-0.5 rounded-full text-[10.5px] font-bold ${isActive ? 'bg-[#315bdb] text-white' : 'bg-slate-200 text-slate-700'
+                                  }`}>
+                                  {folder.badge}
+                                </span>
                               )}
-                            </div>
+                            </button>
                           );
                         })}
                       </div>
-                    </div>
-                  )}
 
-                  {/* Outlook Bottom Quick Action Buttons */}
-                  <div className="mt-8 pt-4 border-t border-[#edebe9] flex items-center gap-2.5 flex-wrap">
-                    <button
-                      onClick={() => handleReplyToMessage(selectedMessage)}
-                      className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-md border border-[#8a8886] hover:bg-[#f3f2f1] text-[#201f1e] text-xs font-semibold shadow-sm transition"
-                    >
-                      <Reply className="w-3.5 h-3.5 text-[#605e5c]" />
-                      <span>Reply</span>
-                    </button>
-                    <button
-                      onClick={() => handleForwardMessage(selectedMessage)}
-                      className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-md border border-[#8a8886] hover:bg-[#f3f2f1] text-[#201f1e] text-xs font-semibold shadow-sm transition"
-                    >
-                      <Forward className="w-3.5 h-3.5 text-[#605e5c]" />
-                      <span>Forward</span>
-                    </button>
-                    <button
-                      onClick={() => handleCreateTaskFromEmail(selectedMessage)}
-                      className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-md border border-[#0078d4] hover:bg-blue-50 text-[#0078d4] text-xs font-semibold shadow-sm transition"
-                      title="Convert this email into a To-Do reminder"
-                    >
-                      <CheckSquare className="w-3.5 h-3.5 text-[#0078d4]" />
-                      <span>Add to To-Do</span>
-                    </button>
-                    <button
-                      onClick={() => handleDeleteMessage(selectedMessage)}
-                      className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-md border border-red-200 hover:bg-red-50 text-red-600 text-xs font-semibold shadow-sm transition"
-                    >
-                      <Trash2 className="w-3.5 h-3.5 text-red-500" />
-                      <span>Delete</span>
-                    </button>
+                      {/* Integrated Apps */}
+                      <div className="space-y-1 pt-2 border-t border-slate-200">
+                        <div className="px-2 pb-1 text-[10.5px] uppercase tracking-wider font-bold text-slate-400">
+                          Workspace Apps
+                        </div>
+
+                        <button
+                          onClick={() => setShowcaseTab('todo')}
+                          className={`w-full px-3 py-2 rounded-lg text-[13px] font-medium flex items-center justify-between transition-colors cursor-pointer ${showcaseTab === 'todo'
+                            ? 'bg-emerald-100 text-emerald-900 font-semibold'
+                            : 'text-slate-700 hover:bg-slate-200/60'
+                            }`}
+                        >
+                          <div className="flex items-center gap-2.5">
+                            <CheckSquare className={`w-4 h-4 ${showcaseTab === 'todo' ? 'text-emerald-700' : 'text-slate-500'}`} />
+                            <span>To-Do &amp; Tasks</span>
+                          </div>
+                          <span className="px-2 py-0.5 rounded-full text-[10.5px] font-bold bg-emerald-600 text-white">
+                            {showcaseTasks.filter(t => !t.completed).length}
+                          </span>
+                        </button>
+
+                        {/* Calendar - Coming Soon */}
+                        <button
+                          onClick={() => setShowcaseTab('calendar')}
+                          className={`w-full px-3 py-2 rounded-lg text-[13px] font-medium flex items-center justify-between transition-colors cursor-pointer ${showcaseTab === 'calendar'
+                            ? 'bg-slate-200 text-[#181c20] font-semibold'
+                            : 'text-slate-700 hover:bg-slate-200/60'
+                            }`}
+                        >
+                          <div className="flex items-center gap-2.5">
+                            <Calendar className={`w-4 h-4 ${showcaseTab === 'calendar' ? 'text-[#315bdb]' : 'text-slate-500'}`} />
+                            <span>Calendar</span>
+                          </div>
+                          <span className="text-[9.5px] bg-slate-200/80 text-slate-700 font-semibold px-2 py-0.5 rounded-full border border-slate-300">
+                            Coming Soon
+                          </span>
+                        </button>
+
+                        {/* Team Directory - Coming Soon */}
+                        <button
+                          onClick={() => setShowcaseTab('contacts')}
+                          className={`w-full px-3 py-2 rounded-lg text-[13px] font-medium flex items-center justify-between transition-colors cursor-pointer ${showcaseTab === 'contacts'
+                            ? 'bg-slate-200 text-[#181c20] font-semibold'
+                            : 'text-slate-700 hover:bg-slate-200/60'
+                            }`}
+                        >
+                          <div className="flex items-center gap-2.5">
+                            <Users className={`w-4 h-4 ${showcaseTab === 'contacts' ? 'text-[#315bdb]' : 'text-slate-500'}`} />
+                            <span>Team Directory</span>
+                          </div>
+                          <span className="text-[9.5px] bg-slate-200/80 text-slate-700 font-semibold px-2 py-0.5 rounded-full border border-slate-300">
+                            Coming Soon
+                          </span>
+                        </button>
+                      </div>
+                    </div>
+
+                    {/* Storage Indicator */}
+                    <div className="p-3 bg-white rounded-xl border border-slate-200/80 space-y-1.5 mt-4">
+                      <div className="flex items-center justify-between text-[11px] font-semibold text-slate-700">
+                        <span>Encrypted Storage</span>
+                        <span className="text-[#315bdb]">4.2 GB / 50 GB</span>
+                      </div>
+                      <div className="w-full bg-slate-100 h-1.5 rounded-full overflow-hidden">
+                        <div className="bg-[#315bdb] h-full w-[8%]" />
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* ── Center & Right Main Workspace ── */}
+                  <div className="col-span-12 sm:col-span-8 lg:col-span-9 flex flex-col bg-white">
+
+                    {/* ── VIEW 1: EMAIL FOLDER VIEW & READING PANE ── */}
+                    {showcaseTab === 'inbox' && (() => {
+                      // Filter emails dynamically based on folder clicked
+                      const displayedEmails = [
+                        {
+                          id: 1,
+                          folder: 'inbox',
+                          starred: true,
+                          from: 'Sarah Jenkins',
+                          email: 'sarah@yourcompany.com',
+                          to: 'admin@yourcompany.com',
+                          subject: 'Q3 Enterprise Infrastructure & Compliance Signoff',
+                          snippet: 'Hi team, I reviewed our FlutterFlirt Mail cluster. 2048-bit DKIM keys & SPF records are fully validated...',
+                          time: '10:42 AM',
+                          security: { spf: '✓ SPF PASS', dkim: '✓ DKIM-2048 PASS', dmarc: '✓ DMARC PASS' },
+                          attachment: { name: 'Security_Compliance_Audit_2026.pdf', size: '2.4 MB' },
+                          body: (
+                            <div className="space-y-3.5">
+                              <p>Hi Team,</p>
+                              <p>
+                                I am pleased to report that our FlutterFlirt Mail sovereign cluster deployment has passed all internal compliance tests. Our deliverability score is at <strong className="text-slate-900">99.9%</strong>, and all outbound messages to Gmail and Microsoft 365 are landing directly in recipient primary inboxes.
+                              </p>
+                              <p>
+                                The automatic 2048-bit DKIM signature and strict DMARC enforcement have completely eliminated unauthorized spoofing attempts against our brand domain.
+                              </p>
+                            </div>
+                          ),
+                        },
+                        {
+                          id: 2,
+                          folder: 'inbox',
+                          starred: false,
+                          from: 'Cloudflare DNS Service',
+                          email: 'notifications@cloudflare.com',
+                          to: 'admin@yourcompany.com',
+                          subject: 'DNS Records Successfully Propagated: MX, SPF & DKIM Active',
+                          snippet: 'Your custom domain DNS configuration has finished global propagation across all edge clusters...',
+                          time: 'Yesterday',
+                          security: { spf: '✓ SPF PASS', dkim: '✓ DKIM-2048 PASS', dmarc: '✓ DMARC PASS' },
+                          body: (
+                            <div className="space-y-3.5">
+                              <p>Hello Administrator,</p>
+                              <p>Your custom domain DNS configuration has finished global propagation across all edge clusters:</p>
+                              <div className="p-3 bg-slate-50 rounded-xl border border-slate-200 font-mono text-[12px] space-y-1.5 text-slate-800">
+                                <div>• <strong>MX Record:</strong> mail.flutterflirt.com (Priority 10) — ACTIVE</div>
+                                <div>• <strong>SPF Record:</strong> v=spf1 include:_spf.flutterflirt.com ~all — VERIFIED</div>
+                                <div>• <strong>DKIM Selector:</strong> ff2026._domainkey (2048-bit RSA) — VERIFIED</div>
+                                <div>• <strong>DMARC Policy:</strong> v=DMARC1; p=reject; pct=100 — STRICT ACTIVE</div>
+                              </div>
+                              <p className="text-emerald-700 font-semibold">Your sovereign mailboxes are ready for live dispatch.</p>
+                            </div>
+                          ),
+                        },
+                        {
+                          id: 3,
+                          folder: 'inbox',
+                          starred: true,
+                          from: 'Stripe Billing System',
+                          email: 'invoices@stripe.com',
+                          to: 'admin@yourcompany.com',
+                          subject: 'Payout Succeeded: $14,250.00 USD to Operating Account',
+                          snippet: 'A scheduled payout of $14,250.00 USD has been initiated to your linked corporate bank account...',
+                          time: 'Nov 17',
+                          security: { spf: '✓ SPF PASS', dkim: '✓ DKIM-2048 PASS', dmarc: '✓ DMARC PASS' },
+                          body: (
+                            <div className="space-y-3.5">
+                              <p>Hello Finance Team,</p>
+                              <p>A scheduled payout of <strong className="text-slate-900">$14,250.00 USD</strong> has been completed to your corporate bank account (*4910).</p>
+                              <p className="text-slate-500 text-xs font-mono">Reference ID: po_1OaB52Lkd82x982Lms</p>
+                            </div>
+                          ),
+                        },
+                        {
+                          id: 4,
+                          folder: 'sent',
+                          starred: false,
+                          from: 'You (admin@yourcompany.com)',
+                          email: 'admin@yourcompany.com',
+                          to: 'partners@venturecapital.io',
+                          subject: 'Enterprise Domain Migration & Compliance Signoff Notice',
+                          snippet: 'Hi Partners, We have finalized our transition to FlutterFlirt Mail dedicated sovereign infrastructure...',
+                          time: 'Nov 16',
+                          security: { spf: '✓ OUTBOUND SIGNED', dkim: '✓ 2048-BIT RSA SEAL', dmarc: '✓ ENFORCED' },
+                          attachment: { name: 'Signed_Migration_Notice.pdf', size: '1.1 MB' },
+                          body: (
+                            <div className="space-y-3.5">
+                              <p>Hi Partners,</p>
+                              <p>
+                                We have officially finalized our corporate email transition to FlutterFlirt Mail's dedicated sovereign infrastructure.
+                              </p>
+                              <p>
+                                All outbound communications from our team are now cryptographically signed with 2048-bit RSA keys and protected by strict DMARC rejection policies. Please whitelist our primary domain for unhindered direct dispatch.
+                              </p>
+                              <p className="text-slate-600 font-medium">Warm regards,<br />Leadership Team</p>
+                            </div>
+                          ),
+                        },
+                        {
+                          id: 5,
+                          folder: 'drafts',
+                          starred: false,
+                          from: 'Draft (You)',
+                          email: 'admin@yourcompany.com',
+                          to: 'all-team@yourcompany.com',
+                          subject: '[Draft] Company Guidelines on Sovereign Mail & Zero Ad Surveillance',
+                          snippet: 'Team, please review our new internal guidelines on corporate communications privacy and zero third-party AI training...',
+                          time: 'Draft Saved',
+                          body: (
+                            <div className="space-y-3.5">
+                              <div className="p-3 bg-amber-50 border border-amber-200 rounded-xl text-amber-900 text-xs font-mono">
+                                📝 DRAFT NOT YET DISPATCHED • Click &quot;Resume in Compose&quot; to edit and send.
+                              </div>
+                              <p>Team,</p>
+                              <p>
+                                Please review the attached briefing regarding our new internal email protocols. Unlike generic big-tech providers, our mailbox data is hosted on sovereign hardware with zero algorithmic scanning and zero ad tracking.
+                              </p>
+                            </div>
+                          ),
+                        },
+                        {
+                          id: 6,
+                          folder: 'trash',
+                          starred: false,
+                          from: 'Outdated Vendor Newsletter',
+                          email: 'promo@legacywebmail.com',
+                          to: 'admin@yourcompany.com',
+                          subject: '[Expired] Legacy Webmail Subscription Renewal Notice',
+                          snippet: 'Your legacy webmail service renewal notice. This item was discarded during domain migration...',
+                          time: 'Nov 10',
+                          body: (
+                            <div className="space-y-3.5">
+                              <div className="p-3 bg-rose-50 border border-rose-200 rounded-xl text-rose-800 text-xs font-mono">
+                                🗑️ This message is in Trash and will be permanently purged in 18 days.
+                              </div>
+                              <p className="text-slate-500">Notice from obsolete legacy webmail provider prior to migration.</p>
+                            </div>
+                          ),
+                        },
+                      ].filter((item) => {
+                        if (showcaseEmailFolder === 'starred') return item.starred;
+                        return item.folder === showcaseEmailFolder;
+                      });
+
+                      // Current active email to read
+                      const activeEmail =
+                        displayedEmails.find((e) => e.id === selectedEmailId) ||
+                        displayedEmails[0];
+
+                      return (
+                        <div className="grid grid-cols-1 lg:grid-cols-12 h-full min-h-[580px]">
+                          {/* Email List Column */}
+                          <div className={`lg:col-span-5 border-r border-[#dfe3e8] flex flex-col h-full bg-slate-50/40 ${mobileReadingPane ? 'hidden lg:flex' : 'flex'}`}>
+                            {/* List Top Bar */}
+                            <div className="p-3.5 border-b border-[#dfe3e8] flex items-center justify-between bg-white text-[12.5px] font-semibold text-slate-700">
+                              <span className="capitalize font-bold text-[#181c20]">
+                                {showcaseEmailFolder === 'sent'
+                                  ? 'Sent Mail'
+                                  : showcaseEmailFolder}{' '}
+                                ({displayedEmails.length} {displayedEmails.length === 1 ? 'item' : 'items'})
+                              </span>
+                              <span className="text-[11px] font-mono text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
+                                TLS 1.3 Active
+                              </span>
+                            </div>
+
+                            {/* Mobile Quick Folder Filter Bar */}
+                            <div className="sm:hidden px-3 py-2 border-b border-slate-200 bg-white flex items-center gap-1.5 overflow-x-auto text-xs">
+                              {[
+                                { id: 'inbox' as const, label: 'Inbox', badge: '3' },
+                                { id: 'starred' as const, label: 'Starred', badge: '2' },
+                                { id: 'sent' as const, label: 'Sent', badge: '1' },
+                                { id: 'drafts' as const, label: 'Drafts', badge: '1' },
+                                { id: 'trash' as const, label: 'Trash', badge: '1' },
+                              ].map((f) => {
+                                const isAct = showcaseEmailFolder === f.id;
+                                return (
+                                  <button
+                                    key={f.id}
+                                    onClick={() => {
+                                      setShowcaseTab('inbox');
+                                      setShowcaseEmailFolder(f.id);
+                                      setMobileReadingPane(false);
+                                    }}
+                                    className={`px-2.5 py-1 rounded-full whitespace-nowrap text-[11px] font-medium transition-colors flex items-center gap-1 cursor-pointer ${isAct
+                                      ? 'bg-[#315bdb] text-white font-bold shadow-2xs'
+                                      : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                                      }`}
+                                  >
+                                    <span>{f.label}</span>
+                                    <span className="opacity-80 text-[10px]">({f.badge})</span>
+                                  </button>
+                                );
+                              })}
+                            </div>
+
+                            {/* Dynamic Email Items List */}
+                            <div className="divide-y divide-slate-100 flex-1 overflow-y-auto">
+                              {displayedEmails.map((item) => (
+                                <div
+                                  key={item.id}
+                                  onClick={() => {
+                                    setSelectedEmailId(item.id);
+                                    setMobileReadingPane(true);
+                                  }}
+                                  className={`p-3.5 cursor-pointer transition-all duration-150 ${activeEmail?.id === item.id
+                                    ? 'bg-[#cad6ff]/40 border-l-4 border-l-[#315bdb] shadow-xs'
+                                    : 'hover:bg-slate-100/70 hover:translate-x-0.5'
+                                    }`}
+                                >
+                                  <div className="flex items-center justify-between text-[12.5px] mb-1">
+                                    <div className="flex items-center gap-1.5 min-w-0">
+                                      {item.starred && (
+                                        <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-500 shrink-0" />
+                                      )}
+                                      <span
+                                        className={`font-semibold truncate ${activeEmail?.id === item.id
+                                          ? 'text-[#0340c2]'
+                                          : 'text-slate-900'
+                                          }`}
+                                      >
+                                        {item.from}
+                                      </span>
+                                    </div>
+                                    <span className="text-[11px] text-slate-400 font-mono shrink-0 ml-2">
+                                      {item.time}
+                                    </span>
+                                  </div>
+                                  <div className="text-[13px] font-medium text-slate-800 truncate mb-1">
+                                    {item.subject}
+                                  </div>
+                                  <div className="text-[12px] text-slate-500 line-clamp-2 leading-relaxed">
+                                    {item.snippet}
+                                  </div>
+                                </div>
+                              ))}
+
+                              {displayedEmails.length === 0 && (
+                                <div className="p-8 text-center text-slate-400 text-sm">
+                                  No messages in {showcaseEmailFolder}
+                                </div>
+                              )}
+                            </div>
+                          </div>
+
+                          {/* Reading Pane Column */}
+                          <div className={`lg:col-span-7 p-4 sm:p-6 flex flex-col justify-between bg-white h-full ${mobileReadingPane ? 'flex' : 'hidden lg:flex'}`}>
+                            {/* Mobile Back Button */}
+                            <div className="lg:hidden pb-3 mb-3 border-b border-slate-200 flex items-center justify-between">
+                              <button
+                                onClick={() => setMobileReadingPane(false)}
+                                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-[#181c20] font-semibold text-[12.5px] transition-colors cursor-pointer"
+                              >
+                                <ArrowLeft className="w-3.5 h-3.5 text-[#315bdb]" />
+                                <span>Back to Messages</span>
+                              </button>
+                              <span className="text-[11px] font-mono text-slate-400">{activeEmail?.time}</span>
+                            </div>
+
+                            {activeEmail ? (
+                              <div className="space-y-5 animate-in fade-in duration-200">
+                                {/* Email Headers */}
+                                <div className="pb-4 border-b border-slate-200 space-y-3">
+                                  <div className="flex items-start justify-between gap-4">
+                                    <h3 className="text-[17px] font-bold text-[#181c20] leading-snug">
+                                      {activeEmail.subject}
+                                    </h3>
+                                    {activeEmail.security && (
+                                      <div className="flex items-center gap-1.5 shrink-0 flex-wrap justify-end">
+                                        <span className="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[10.5px] font-mono font-bold border border-emerald-200">
+                                          {activeEmail.security.spf}
+                                        </span>
+                                        <span className="px-2 py-0.5 rounded bg-blue-100 text-[#003ab3] text-[10.5px] font-mono font-bold border border-blue-200">
+                                          {activeEmail.security.dkim}
+                                        </span>
+                                      </div>
+                                    )}
+                                  </div>
+
+                                  <div className="flex items-center justify-between text-[13px]">
+                                    <div className="flex items-center gap-3">
+                                      <div className="w-8 h-8 rounded-full bg-[#315bdb] text-white flex items-center justify-center font-bold text-[12px]">
+                                        {activeEmail.from.slice(0, 2).toUpperCase()}
+                                      </div>
+                                      <div>
+                                        <div className="font-semibold text-slate-900">
+                                          {activeEmail.from}{' '}
+                                          <span className="font-normal text-slate-500 text-xs">
+                                            &lt;{activeEmail.email}&gt;
+                                          </span>
+                                        </div>
+                                        <div className="text-slate-500 text-[11.5px]">
+                                          To: {activeEmail.to}
+                                        </div>
+                                      </div>
+                                    </div>
+                                    <span className="text-slate-400 text-[11.5px] font-mono">
+                                      {activeEmail.time}
+                                    </span>
+                                  </div>
+                                </div>
+
+                                {/* Email Body */}
+                                <div className="text-[14px] text-slate-700 leading-relaxed">
+                                  {activeEmail.body}
+
+                                  {/* Optional Attachment Pill */}
+                                  {activeEmail.attachment && (
+                                    <div className="mt-4 p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 flex items-center justify-between">
+                                      <div className="flex items-center gap-3">
+                                        <div className="w-9 h-9 rounded-lg bg-blue-100 text-[#315bdb] flex items-center justify-center font-bold text-xs">
+                                          PDF
+                                        </div>
+                                        <div>
+                                          <div className="text-[13px] font-semibold text-slate-900">
+                                            {activeEmail.attachment.name}
+                                          </div>
+                                          <div className="text-[11.5px] text-slate-500">
+                                            {activeEmail.attachment.size} • Cryptographically Signed
+                                          </div>
+                                        </div>
+                                      </div>
+                                      <button
+                                        onClick={() =>
+                                          triggerShowcaseToast(
+                                            `✓ Downloaded ${activeEmail.attachment?.name}`
+                                          )
+                                        }
+                                        className="px-3 py-1.5 rounded-lg text-[12px] font-semibold text-[#315bdb] hover:bg-blue-50 border border-blue-200 transition-colors cursor-pointer"
+                                      >
+                                        Download
+                                      </button>
+                                    </div>
+                                  )}
+                                </div>
+
+                                {/* Action Buttons Depending on Folder */}
+                                <div className="pt-4 flex items-center gap-3 border-t border-slate-100">
+                                  {showcaseEmailFolder === 'drafts' ? (
+                                    <button
+                                      onClick={() => {
+                                        setShowcaseComposeOpen(true);
+                                        setShowcaseComposeTo(activeEmail.to);
+                                        setShowcaseComposeSubject(activeEmail.subject.replace('[Draft] ', ''));
+                                      }}
+                                      className="px-4 py-2 rounded-lg bg-[#315bdb] hover:bg-[#274bb7] text-white text-[13px] font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
+                                    >
+                                      <Plus className="w-3.5 h-3.5" />
+                                      <span>Resume in Compose</span>
+                                    </button>
+                                  ) : showcaseEmailFolder === 'trash' ? (
+                                    <>
+                                      <button
+                                        onClick={() => {
+                                          triggerShowcaseToast('✓ Message restored to Inbox.');
+                                          setShowcaseEmailFolder('inbox');
+                                          setSelectedEmailId(1);
+                                        }}
+                                        className="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[13px] font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
+                                      >
+                                        <RotateCcw className="w-3.5 h-3.5" />
+                                        <span>Restore to Inbox</span>
+                                      </button>
+                                      <button
+                                        onClick={() => triggerShowcaseToast('✓ Message deleted permanently.')}
+                                        className="px-4 py-2 rounded-lg border border-rose-200 text-rose-700 text-[13px] font-semibold hover:bg-rose-50 transition-colors cursor-pointer"
+                                      >
+                                        Delete Permanently
+                                      </button>
+                                    </>
+                                  ) : (
+                                    <>
+                                      <button
+                                        onClick={() => {
+                                          setShowcaseComposeOpen(true);
+                                          setShowcaseComposeTo(activeEmail.email);
+                                          setShowcaseComposeSubject(`Re: ${activeEmail.subject}`);
+                                        }}
+                                        className="px-4 py-2 rounded-lg bg-[#315bdb] hover:bg-[#274bb7] text-white text-[13px] font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
+                                      >
+                                        <Send className="w-3.5 h-3.5" />
+                                        <span>Reply</span>
+                                      </button>
+                                      <button
+                                        onClick={() => triggerShowcaseToast('✓ Email forwarded.')}
+                                        className="px-4 py-2 rounded-lg border border-slate-200 text-slate-700 text-[13px] font-semibold hover:bg-slate-50 transition-colors cursor-pointer"
+                                      >
+                                        Forward
+                                      </button>
+                                    </>
+                                  )}
+                                </div>
+                              </div>
+                            ) : (
+                              <div className="p-8 text-center text-slate-400">
+                                Select a message from the list to read.
+                              </div>
+                            )}
+                          </div>
+                        </div>
+                      );
+                    })()}
+
+                    {/* ── VIEW 2: INTERACTIVE TO-DO & TASKS ── */}
+                    {showcaseTab === 'todo' && (
+                      <div className="p-4 sm:p-6 space-y-5 sm:space-y-6 animate-in fade-in duration-200">
+                        {/* Mobile Back Button */}
+                        <div className="sm:hidden pb-3 border-b border-slate-100 flex items-center justify-between">
+                          <button
+                            onClick={() => setShowcaseTab('inbox')}
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-[#181c20] font-semibold text-[12px] transition-colors cursor-pointer"
+                          >
+                            <ArrowLeft className="w-3.5 h-3.5 text-[#315bdb]" />
+                            <span>Back to Inbox</span>
+                          </button>
+                        </div>
+
+                        <div className="flex items-center justify-between pb-4 border-b border-slate-200">
+                          <div>
+                            <div className="inline-flex items-center gap-1.5 text-[11px] font-bold text-emerald-700 uppercase tracking-wider font-mono">
+                              <CheckSquare className="w-3.5 h-3.5" /> Functional Task Manager
+                            </div>
+                            <h3 className="text-[18px] sm:text-[20px] font-bold text-[#181c20] mt-0.5">
+                              Workspace To-Do &amp; Action Items
+                            </h3>
+                          </div>
+                          <span className="px-3 py-1 bg-emerald-100 text-emerald-800 rounded-full font-mono text-[11px] sm:text-[12px] font-bold shrink-0">
+                            {showcaseTasks.filter(t => !t.completed).length} Pending
+                          </span>
+                        </div>
+
+                        {/* Add New Task Form */}
+                        <form onSubmit={handleAddShowcaseTask} className="flex flex-col sm:flex-row gap-2">
+                          <input
+                            type="text"
+                            value={newTaskInput}
+                            onChange={(e) => setNewTaskInput(e.target.value)}
+                            placeholder="Type a new task (e.g. Set up sales@ alias, invite team member)..."
+                            className="flex-1 px-4 py-2.5 rounded-xl border border-slate-300 text-[13.5px] sm:text-[14px] text-slate-800 focus:outline-none focus:border-[#315bdb] focus:ring-2 focus:ring-[#315bdb]/15"
+                          />
+                          <button
+                            type="submit"
+                            className="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-[#315bdb] hover:bg-[#274bb7] text-white text-[13.5px] font-semibold transition-all active:scale-[0.98] cursor-pointer"
+                          >
+                            Add Task
+                          </button>
+                        </form>
+
+                        {/* Tasks Checklist */}
+                        <div className="space-y-2.5">
+                          {showcaseTasks.map((task) => (
+                            <div
+                              key={task.id}
+                              onClick={() => handleToggleTask(task.id)}
+                              className={`p-4 rounded-xl border transition-all cursor-pointer flex items-center justify-between gap-4 ${task.completed
+                                ? 'bg-slate-50 border-slate-200 opacity-60'
+                                : 'bg-white border-slate-200/90 hover:border-[#315bdb] hover:shadow-xs hover:translate-x-0.5'
+                                }`}
+                            >
+                              <div className="flex items-center gap-3.5 flex-1 min-w-0">
+                                <div
+                                  className={`w-5 h-5 rounded-md border flex items-center justify-center transition-colors shrink-0 ${task.completed
+                                    ? 'bg-emerald-600 border-emerald-600 text-white'
+                                    : 'border-slate-300 bg-white hover:border-[#315bdb]'
+                                    }`}
+                                >
+                                  {task.completed && <Check className="w-3.5 h-3.5 stroke-[3]" />}
+                                </div>
+                                <span className={`text-[14px] font-medium truncate ${task.completed ? 'line-through text-slate-400' : 'text-slate-800'
+                                  }`}>
+                                  {task.title}
+                                </span>
+                              </div>
+
+                              <div className="flex items-center gap-2 shrink-0">
+                                <span className={`px-2.5 py-0.5 rounded-md text-[11px] font-mono font-bold ${task.priority === 'high'
+                                  ? 'bg-rose-100 text-rose-800'
+                                  : task.priority === 'medium'
+                                    ? 'bg-amber-100 text-amber-800'
+                                    : 'bg-slate-100 text-slate-700'
+                                  }`}>
+                                  {task.priority.toUpperCase()}
+                                </span>
+                                <span className="text-[11.5px] font-mono text-slate-500 hidden sm:inline">
+                                  {task.dueDate}
+                                </span>
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+
+                    {/* ── VIEW 3: CALENDAR (COMING SOON) ── */}
+                    {showcaseTab === 'calendar' && (
+                      <div className="p-5 sm:p-12 flex flex-col items-center justify-center text-center space-y-5 min-h-[500px]">
+                        {/* Mobile Back Button */}
+                        <div className="sm:hidden w-full pb-3 border-b border-slate-100 flex items-center justify-start">
+                          <button
+                            onClick={() => setShowcaseTab('inbox')}
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-[#181c20] font-semibold text-[12px] transition-colors cursor-pointer"
+                          >
+                            <ArrowLeft className="w-3.5 h-3.5 text-[#315bdb]" />
+                            <span>Back to Inbox</span>
+                          </button>
+                        </div>
+
+                        <div className="w-14 h-14 rounded-2xl bg-slate-100 border border-slate-200 text-[#315bdb] flex items-center justify-center shadow-xs">
+                          <Calendar className="w-7 h-7" />
+                        </div>
+
+                        <div className="max-w-md space-y-1.5">
+                          <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 text-[10.5px] font-mono font-semibold border border-slate-200">
+                            <Clock className="w-3 h-3 text-slate-500" />
+                            <span>COMING SOON</span>
+                          </div>
+                          <h3 className="text-xl font-bold text-[#181c20]">
+                            Integrated Team Calendar
+                          </h3>
+                          <p className="text-[13.5px] text-slate-500 leading-relaxed">
+                            Smart meeting scheduling with Google &amp; Outlook 2-way sync, time-zone booking links, and CalDAV standard protocol integration.
+                          </p>
+                        </div>
+
+                        {/* Feature Preview Checklist */}
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-left max-w-md w-full bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+                          <div className="flex items-center gap-2 text-[12px] text-slate-700">
+                            <Check className="w-3.5 h-3.5 text-[#315bdb] shrink-0" strokeWidth={3} />
+                            <span>Multi-Calendar Team Overlay</span>
+                          </div>
+                          <div className="flex items-center gap-2 text-[12px] text-slate-700">
+                            <Check className="w-3.5 h-3.5 text-[#315bdb] shrink-0" strokeWidth={3} />
+                            <span>Google &amp; Outlook 2-Way Sync</span>
+                          </div>
+                          <div className="flex items-center gap-2 text-[12px] text-slate-700">
+                            <Check className="w-3.5 h-3.5 text-[#315bdb] shrink-0" strokeWidth={3} />
+                            <span>1-Click Video Meeting Links</span>
+                          </div>
+                          <div className="flex items-center gap-2 text-[12px] text-slate-700">
+                            <Check className="w-3.5 h-3.5 text-[#315bdb] shrink-0" strokeWidth={3} />
+                            <span>CalDAV Standard Protocol</span>
+                          </div>
+                        </div>
+
+                        <button
+                          onClick={() => triggerShowcaseToast('✓ Added to Calendar Early Access list! We will notify you on launch.')}
+                          className="px-5 py-2.5 rounded-xl bg-[#315bdb] hover:bg-[#274bb7] text-white text-[13px] font-semibold shadow-xs transition-all active:scale-[0.98] cursor-pointer"
+                        >
+                          Notify Me on Release
+                        </button>
+                      </div>
+                    )}
+
+                    {/* ── VIEW 4: TEAM DIRECTORY (COMING SOON) ── */}
+                    {showcaseTab === 'contacts' && (
+                      <div className="p-5 sm:p-12 flex flex-col items-center justify-center text-center space-y-5 min-h-[500px]">
+                        {/* Mobile Back Button */}
+                        <div className="sm:hidden w-full pb-3 border-b border-slate-100 flex items-center justify-start">
+                          <button
+                            onClick={() => setShowcaseTab('inbox')}
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-[#181c20] font-semibold text-[12px] transition-colors cursor-pointer"
+                          >
+                            <ArrowLeft className="w-3.5 h-3.5 text-[#315bdb]" />
+                            <span>Back to Inbox</span>
+                          </button>
+                        </div>
+
+                        <div className="w-14 h-14 rounded-2xl bg-slate-100 border border-slate-200 text-[#315bdb] flex items-center justify-center shadow-xs">
+                          <Users className="w-7 h-7" />
+                        </div>
+
+                        <div className="max-w-md space-y-1.5">
+                          <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 text-[10.5px] font-mono font-semibold border border-slate-200">
+                            <Users className="w-3 h-3 text-slate-500" />
+                            <span>COMING SOON</span>
+                          </div>
+                          <h3 className="text-xl font-bold text-[#181c20]">
+                            Centralized Team Directory
+                          </h3>
+                          <p className="text-[13.5px] text-slate-500 leading-relaxed">
+                            Global Address List (GAL) auto-discovery, LDAP/CardDAV synchronization, and shared departmental distribution groups.
+                          </p>
+                        </div>
+
+                        {/* Feature Preview Checklist */}
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-left max-w-md w-full bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+                          <div className="flex items-center gap-2 text-[12px] text-slate-700">
+                            <Check className="w-3.5 h-3.5 text-[#315bdb] shrink-0" strokeWidth={3} />
+                            <span>Global Address List (GAL)</span>
+                          </div>
+                          <div className="flex items-center gap-2 text-[12px] text-slate-700">
+                            <Check className="w-3.5 h-3.5 text-[#315bdb] shrink-0" strokeWidth={3} />
+                            <span>LDAP &amp; CardDAV Sync</span>
+                          </div>
+                          <div className="flex items-center gap-2 text-[12px] text-slate-700">
+                            <Check className="w-3.5 h-3.5 text-[#315bdb] shrink-0" strokeWidth={3} />
+                            <span>Shared Team Aliases &amp; Routing</span>
+                          </div>
+                          <div className="flex items-center gap-2 text-[12px] text-slate-700">
+                            <Check className="w-3.5 h-3.5 text-[#315bdb] shrink-0" strokeWidth={3} />
+                            <span>Instant Org Chart Mapping</span>
+                          </div>
+                        </div>
+
+                        <button
+                          onClick={() => triggerShowcaseToast('✓ Added to Team Directory Early Access list! We will notify you on launch.')}
+                          className="px-5 py-2.5 rounded-xl bg-[#315bdb] hover:bg-[#274bb7] text-white text-[13px] font-semibold shadow-xs transition-all active:scale-[0.98] cursor-pointer"
+                        >
+                          Notify Me on Release
+                        </button>
+                      </div>
+                    )}
+
+                  </div>
+                </div>
+
+                {/* ── LIVE INFRASTRUCTURE TELEMETRY STATUS BAR ── */}
+                <div className="h-9 bg-[#0c1a39] px-4 sm:px-6 flex items-center justify-between text-[11px] font-mono text-slate-300 border-t border-slate-800">
+                  <div className="flex items-center gap-4">
+                    <span className="flex items-center gap-1.5 text-emerald-400 font-bold">
+                      <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+                      TLS 1.3 Strict
+                    </span>
+                    <span className="hidden sm:inline text-slate-500">•</span>
+                    <span className="hidden sm:inline text-blue-300">2048-Bit RSA DKIM Active</span>
+                    <span className="hidden md:inline text-slate-500">•</span>
+                    <span className="hidden md:inline text-emerald-400">99.9% Deliverability SLA</span>
+                  </div>
+                  <div className="flex items-center gap-2 text-slate-400">
+                    <Lock className="w-3 h-3 text-[#315bdb]" />
+                    <span>Zero Ad Surveillance</span>
                   </div>
                 </div>
               </div>
+
+              {/* ── FLOATING RICH COMPOSE MODAL OVERLAY ── */}
+              {showcaseComposeOpen && (
+                <div className="absolute bottom-3 left-3 right-3 sm:left-auto sm:right-6 w-auto sm:w-[480px] bg-white rounded-2xl shadow-2xl border-2 border-[#315bdb] overflow-hidden z-20 animate-in fade-in slide-in-from-bottom-6 duration-200">
+                  {/* Compose Header */}
+                  <div className="h-10 bg-[#315bdb] px-4 flex items-center justify-between text-white select-none">
+                    <span className="text-[13px] font-bold flex items-center gap-2">
+                      <Mail className="w-4 h-4" /> New Message
+                    </span>
+                    <button
+                      onClick={() => setShowcaseComposeOpen(false)}
+                      className="p-1 hover:bg-white/20 rounded-md transition-colors cursor-pointer"
+                    >
+                      <X className="w-4 h-4" />
+                    </button>
+                  </div>
+
+                  {/* Compose Form */}
+                  <div className="p-4 space-y-2.5 text-[13.5px]">
+                    <div className="flex items-center gap-2 pb-1.5 border-b border-slate-100">
+                      <span className="text-slate-400 font-medium w-12">To:</span>
+                      <input
+                        type="text"
+                        value={showcaseComposeTo}
+                        onChange={(e) => setShowcaseComposeTo(e.target.value)}
+                        className="flex-1 font-mono text-slate-900 focus:outline-none"
+                      />
+                    </div>
+                    <div className="flex items-center gap-2 pb-1.5 border-b border-slate-100">
+                      <span className="text-slate-400 font-medium w-12">Subject:</span>
+                      <input
+                        type="text"
+                        value={showcaseComposeSubject}
+                        onChange={(e) => setShowcaseComposeSubject(e.target.value)}
+                        className="flex-1 font-semibold text-slate-900 focus:outline-none"
+                      />
+                    </div>
+                    <textarea
+                      rows={5}
+                      value={showcaseComposeBody}
+                      onChange={(e) => setShowcaseComposeBody(e.target.value)}
+                      className="w-full text-slate-700 focus:outline-none resize-none pt-1"
+                    />
+
+                    {/* Compose Footer Toolbar */}
+                    <div className="pt-2 border-t border-slate-100 flex items-center justify-between">
+                      <div className="flex items-center gap-2 text-slate-400">
+                        <Bold className="w-4 h-4 hover:text-[#315bdb] cursor-pointer" />
+                        <Italic className="w-4 h-4 hover:text-[#315bdb] cursor-pointer" />
+                        <LinkIcon className="w-4 h-4 hover:text-[#315bdb] cursor-pointer" />
+                        <Paperclip className="w-4 h-4 hover:text-[#315bdb] cursor-pointer" />
+                      </div>
+
+                      <button
+                        onClick={() => {
+                          setShowcaseComposeOpen(false);
+                          triggerShowcaseToast(`✓ Email sent successfully to ${showcaseComposeTo} with 2048-bit DKIM signature!`);
+                        }}
+                        className="px-5 py-2 rounded-xl bg-[#315bdb] hover:bg-[#274bb7] text-white font-semibold text-[13px] flex items-center gap-1.5 shadow-sm transition-all active:scale-[0.98] cursor-pointer"
+                      >
+                        <span>Send Message</span>
+                        <Send className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* Toast Feedback Notice */}
+              {showcaseToast && (
+                <div className="absolute top-14 right-6 bg-[#0c1a39] text-white px-4 py-2.5 rounded-xl shadow-xl border border-slate-700 text-[13px] font-semibold flex items-center gap-2 z-30 animate-in fade-in slide-in-from-top-2 duration-150">
+                  <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+                  <span>{showcaseToast}</span>
+                </div>
+              )}
             </div>
-          ) : (
-            <div className="flex-1 flex flex-col items-center justify-center text-[#605e5c] p-8 text-center select-none">
-              <Mail className="w-12 h-12 mb-3 text-[#a19f9d]" />
-              <h3 className="font-semibold text-[#201f1e] text-sm">Select an item to read</h3>
-              <p className="text-xs text-[#605e5c] mt-1 max-w-xs">
-                Click on any email from your inbox to preview its content here.
+          </div>
+        </section>
+
+        {/* ═══════════════════════════════════════════════════════════
+            3. TRUST & VALUE PROPOSITION (4 Feature Highlight Cards)
+        ═══════════════════════════════════════════════════════════ */}
+        <section className="w-full py-12 sm:py-20 px-4 sm:px-6 lg:px-12 bg-[#f1f4f9]">
+          <div className="max-w-7xl mx-auto">
+            <div className="text-center max-w-3xl mx-auto mb-8 sm:mb-14">
+              <h2 className="text-2xl sm:text-3xl font-bold text-[#181c20] mb-2 sm:mb-3">
+                Everything Your Business Needs for Professional Email
+              </h2>
+              <p className="text-[14.5px] sm:text-[16px] text-[#434654] leading-relaxed">
+                Built from the ground up for modern businesses needing reliable, scalable, and independent email delivery.
               </p>
             </div>
-          )}
-        </main>
 
-        {/* Mobile Floating Compose Action Button */}
-        {!selectedMessage && (
-          <button
-            type="button"
-            onClick={() => setIsComposeOpen(true)}
-            className="md:hidden fixed bottom-6 right-5 z-40 w-14 h-14 rounded-full bg-[#0078d4] hover:bg-[#106ebe] text-white shadow-2xl flex items-center justify-center active:scale-95 transition"
-            title="New mail"
-          >
-            <Plus className="w-6 h-6" />
-          </button>
-        )}
-      </div>
-
-      {/* Mobile Drawer (Slide-Over for Folders & Navigation) */}
-      {isMobileMenuOpen && (
-        <div className="fixed inset-0 z-50 md:hidden flex">
-          {/* Backdrop */}
-          <div
-            className="fixed inset-0 bg-black/50 backdrop-blur-xs transition-opacity animate-in fade-in"
-            onClick={() => setIsMobileMenuOpen(false)}
-          />
-          {/* Drawer Content */}
-          <div className="relative w-72 max-w-[80vw] bg-[#f8f9fa] h-full shadow-2xl flex flex-col justify-between p-4 z-10 animate-in slide-in-from-left duration-200 select-none">
-            <div>
-              {/* Drawer Top Header */}
-              <div className="flex items-center justify-between pb-3 mb-3 border-b border-[#edebe9]">
-                <div className="flex items-center gap-2">
-                  <div className="w-7 h-7 rounded bg-[#0078d4] text-white flex items-center justify-center font-bold text-xs">
-                    FF
-                  </div>
-                  <div>
-                    <div className="font-bold text-sm text-[#201f1e] leading-tight">FlutterFlirt Mail</div>
-                    <div className="text-[11px] text-[#605e5c] truncate max-w-[150px]">{userEmail}</div>
-                  </div>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setIsMobileMenuOpen(false)}
-                  className="p-1.5 rounded-lg hover:bg-[#edebe9] text-[#605e5c] transition"
-                >
-                  <X className="w-5 h-5" />
-                </button>
-              </div>
-
-              {/* Compose Button */}
-              <button
-                type="button"
-                onClick={() => {
-                  setIsMobileMenuOpen(false);
-                  setIsComposeOpen(true);
-                }}
-                className="w-full flex items-center justify-center gap-2 py-2 px-4 mb-4 rounded-full bg-[#0078d4] hover:bg-[#106ebe] text-white text-[13px] font-semibold shadow-sm transition active:scale-[0.98]"
-              >
-                <Plus className="w-4 h-4" />
-                <span>New mail</span>
-              </button>
-
-              {/* Folders Navigation */}
-              <div className="px-2 py-1 text-[11px] font-bold text-[#605e5c] uppercase tracking-wider mb-1">
-                Folders
-              </div>
-              <nav className="space-y-0.5">
-                {[
-                  { id: 'inbox', label: 'Inbox', icon: Inbox },
-                  { id: 'drafts', label: 'Drafts', icon: FileText },
-                  { id: 'sent', label: 'Sent Items', icon: Send },
-                  { id: 'archive', label: 'Archive', icon: Archive },
-                  { id: 'junk', label: 'Junk Email', icon: AlertOctagon },
-                  { id: 'trash', label: 'Deleted Items', icon: Trash2 },
-                ].map((f) => {
-                  const Icon = f.icon;
-                  const isActive = activeFolder === f.id;
-                  const badge = getFolderBadge(f.id);
-                  return (
-                    <button
-                      key={f.id}
-                      onClick={() => handleSwitchFolder(f.id)}
-                      className={`w-full flex items-center justify-between px-3 py-2 rounded-lg text-[13px] transition ${isActive
-                        ? 'bg-[#edebe9] font-semibold text-[#201f1e]'
-                        : 'text-[#323130] hover:bg-[#edebe9]'
-                        }`}
-                    >
-                      <div className="flex items-center gap-2.5">
-                        <Icon className={`w-4 h-4 ${isActive ? 'text-[#0078d4]' : 'text-[#605e5c]'}`} />
-                        <span>{f.label}</span>
-                      </div>
-                      {badge && badge.count > 0 && (
-                        <span
-                          className={`text-[11px] px-1.5 py-0.2 rounded-full font-bold transition ${
-                            badge.isUnread
-                              ? 'bg-[#0078d4] text-white shadow-xs'
-                              : 'bg-[#0078d4]/10 text-[#0078d4]'
-                          }`}
-                        >
-                          {badge.count}
-                        </span>
-                      )}
-                    </button>
-                  );
-                })}
-              </nav>
-
-              {/* Workspace Coming Soon on Mobile */}
-              <div className="mt-3 pt-2 border-t border-[#edebe9]">
-                <div className="px-2 py-1 text-[11px] font-bold text-[#605e5c] uppercase tracking-wider mb-1 flex items-center justify-between">
-                  <span>Workspace</span>
-                  <span className="text-[10px] bg-blue-100 text-[#0078d4] font-semibold px-1.5 py-0.2 rounded-full">Coming Soon</span>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setIsMobileMenuOpen(false);
-                    setComingSoonModal({
-                      isOpen: true,
-                      title: 'Calendar & Scheduling',
-                      subtitle: 'Seamlessly schedule meetings and sync events with your team',
-                      icon: 'calendar',
-                      phase: 'Phase 3 (Roadmap)',
-                      features: [
-                        'Personal & team shared calendars',
-                        'CalDAV sync with iPhone, Android & Outlook',
-                        'One-click meeting invites & .ics event RSVP',
-                      ],
-                    });
-                  }}
-                  className="w-full flex items-center justify-between px-3 py-2 rounded-lg text-[13px] text-[#323130] hover:bg-[#edebe9] transition"
-                >
-                  <div className="flex items-center gap-2.5">
-                    <Calendar className="w-4 h-4 text-[#0078d4]" />
-                    <span>Calendar</span>
-                  </div>
-                  <span className="text-[10px] text-[#a19f9d] font-medium">Soon</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => {
-                    setIsMobileMenuOpen(false);
-                    setComingSoonModal({
-                      isOpen: true,
-                      title: 'People, Groups & Contacts',
-                      subtitle: 'Centralized address book and team distribution lists',
-                      icon: 'users',
-                      phase: 'Phase 3 (Roadmap)',
-                      features: [
-                        'Company-wide contact directory & custom groups',
-                        'CardDAV contact sync with iOS & Android devices',
-                        'Team distribution lists (sales@, support@, team@)',
-                      ],
-                    });
-                  }}
-                  className="w-full flex items-center justify-between px-3 py-2 rounded-lg text-[13px] text-[#323130] hover:bg-[#edebe9] transition"
-                >
-                  <div className="flex items-center gap-2.5">
-                    <Users className="w-4 h-4 text-[#0078d4]" />
-                    <span>Contacts & Groups</span>
-                  </div>
-                  <span className="text-[10px] text-[#a19f9d] font-medium">Soon</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => {
-                    setIsMobileMenuOpen(false);
-                    setIsTaskPanelOpen(true);
-                  }}
-                  className="w-full flex items-center justify-between px-3 py-2 rounded-lg text-[13px] text-[#323130] hover:bg-[#edebe9] transition"
-                >
-                  <div className="flex items-center gap-2.5">
-                    <CheckSquare className="w-4 h-4 text-[#0078d4]" />
-                    <span>To-Do & Tasks</span>
-                  </div>
-                  {tasks.filter((t) => !t.completed).length > 0 && (
-                    <span className="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-[#0078d4] text-white">
-                      {tasks.filter((t) => !t.completed).length}
-                    </span>
-                  )}
-                </button>
-              </div>
-
-              {/* Admin Link if admin */}
-              {userEmail.startsWith('admin@') && (
-                <div className="mt-3 pt-2 border-t border-[#edebe9]">
-                  <button
-                    onClick={(e) => {
-                      setIsMobileMenuOpen(false);
-                      navigateToAdmin(e);
-                    }}
-                    className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-[13px] text-[#201f1e] hover:bg-[#edebe9] transition font-medium text-left"
-                  >
-                    <Settings className="w-4 h-4 text-[#605e5c]" />
-                    <span>Admin Console & DNS</span>
-                  </button>
-                </div>
-              )}
-            </div>
-
-            {/* Bottom Mailbox Quota & Sign Out */}
-            <div className="pt-3 border-t border-[#edebe9] space-y-3">
-              <div className="p-3 bg-white rounded-lg border border-[#edebe9]">
-                <div className="flex items-center justify-between text-xs mb-1.5">
-                  <span className="flex items-center gap-1.5 text-[#605e5c] font-medium">
-                    <HardDrive className="w-4 h-4 text-[#0078d4]" />
-                    Mailbox Quota
-                  </span>
-                  <span className="font-semibold text-[#201f1e]">10 GB</span>
-                </div>
-                <div className="w-full bg-[#edebe9] h-1.5 rounded-full overflow-hidden">
-                  <div className="bg-[#0078d4] h-full rounded-full w-[2%]"></div>
-                </div>
-              </div>
-
-              <button
-                type="button"
-                onClick={handleSignOut}
-                className="w-full flex items-center justify-center gap-2 py-2 text-xs font-semibold text-rose-600 hover:bg-rose-50 rounded-lg transition border border-rose-200"
-              >
-                <LogOut className="w-4 h-4" />
-                <span>Sign Out</span>
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* 4. Modern Rich Floating Compose Window (Matches Second Image) */}
-      {isComposeOpen && (
-        <>
-          {/* Minimized Docked Bar */}
-          {composeWindowMode === 'minimized' ? (
-            <div
-              onClick={() => setComposeWindowMode('normal')}
-              className="fixed bottom-0 right-6 sm:right-16 w-64 h-10 bg-white border border-[#dadce0] rounded-t-lg shadow-xl flex items-center justify-between px-3 cursor-pointer z-50 hover:bg-[#f8fafd] transition select-none"
-            >
-              <div className="flex items-center gap-2 min-w-0">
-                <Mail className="w-4 h-4 text-[#0b57d0] shrink-0" />
-                <span className="text-xs font-semibold text-[#1f1f1f] truncate">
-                  {composeSubject.trim() || 'New Message'}
-                </span>
-              </div>
-              <div className="flex items-center gap-1 shrink-0 text-[#444746]" onClick={(e) => e.stopPropagation()}>
-                <button
-                  type="button"
-                  title="Restore window"
-                  onClick={() => setComposeWindowMode('normal')}
-                  className="p-1 rounded hover:bg-slate-200/60"
-                >
-                  <Maximize2 className="w-3.5 h-3.5" />
-                </button>
-                <button
-                  type="button"
-                  title="Close"
-                  onClick={() => setIsComposeOpen(false)}
-                  className="p-1 rounded hover:bg-slate-200/60"
-                >
-                  <X className="w-3.5 h-3.5" />
-                </button>
-              </div>
-            </div>
-          ) : (
-            <div
-              className={`fixed z-50 bg-white shadow-2xl border border-[#dadce0] flex flex-col overflow-hidden transition-all duration-200 ${composeWindowMode === 'fullscreen'
-                ? 'inset-0 sm:inset-8 rounded-none sm:rounded-xl'
-                : 'inset-0 sm:inset-auto sm:bottom-0 sm:right-12 sm:w-[620px] sm:h-[600px] rounded-none sm:rounded-t-xl'
-                }`}
-            >
-              {/* Window Header */}
-              <div className="px-4 py-2.5 bg-[#f2f6fc] border-b border-[#dadce0] flex items-center justify-between select-none">
-                <span className="font-semibold text-sm text-[#1f1f1f] truncate">
-                  {composeSubject.trim() || 'New Message'}
-                </span>
-                <div className="flex items-center gap-1 text-[#444746]">
-                  {/* Minimize */}
-                  <button
-                    type="button"
-                    title="Minimize"
-                    onClick={() => setComposeWindowMode('minimized')}
-                    className="p-1.5 rounded hover:bg-[#e0e5ed] transition"
-                  >
-                    <Minus className="w-3.5 h-3.5" />
-                  </button>
-                  {/* Expand / Restore */}
-                  <button
-                    type="button"
-                    title={composeWindowMode === 'fullscreen' ? 'Exit Fullscreen' : 'Fullscreen'}
-                    onClick={() =>
-                      setComposeWindowMode(composeWindowMode === 'fullscreen' ? 'normal' : 'fullscreen')
-                    }
-                    className="p-1.5 rounded hover:bg-[#e0e5ed] transition"
-                  >
-                    {composeWindowMode === 'fullscreen' ? (
-                      <Minimize2 className="w-3.5 h-3.5" />
-                    ) : (
-                      <Maximize2 className="w-3.5 h-3.5" />
-                    )}
-                  </button>
-                  {/* Close */}
-                  <button
-                    type="button"
-                    title="Save & Close"
-                    onClick={() => setIsComposeOpen(false)}
-                    className="p-1.5 rounded hover:bg-[#e0e5ed] transition"
-                  >
-                    <X className="w-3.5 h-3.5" />
-                  </button>
-                </div>
-              </div>
-
-              {/* Form Fields Header */}
-              <div className="flex flex-col text-sm text-[#1f1f1f]">
-                {/* Recipients Row: To + Cc / Bcc buttons */}
-                <div className="flex items-center px-4 py-2 border-b border-[#f1f3f4] gap-2">
-                  <span className="text-[#444746] font-medium w-8 shrink-0">To</span>
-                  <input
-                    type="email"
-                    required
-                    placeholder="Recipients"
-                    value={composeTo}
-                    onChange={(e) => setComposeTo(e.target.value)}
-                    className="flex-1 bg-transparent py-0.5 text-sm text-[#1f1f1f] placeholder-[#747775] focus:outline-none"
-                  />
-                  <div className="flex items-center gap-2 shrink-0 text-sm font-medium text-[#444746] select-none">
-                    {!showCc && (
-                      <button
-                        type="button"
-                        onClick={() => setShowCc(true)}
-                        className="hover:text-[#0b57d0] hover:underline"
-                      >
-                        Cc
-                      </button>
-                    )}
-                    {!showBcc && (
-                      <button
-                        type="button"
-                        onClick={() => setShowBcc(true)}
-                        className="hover:text-[#0b57d0] hover:underline"
-                      >
-                        Bcc
-                      </button>
-                    )}
-                  </div>
-                </div>
-
-                {/* Optional Cc Row */}
-                {showCc && (
-                  <div className="flex items-center px-4 py-1.5 border-b border-[#f1f3f4] gap-2">
-                    <span className="text-[#444746] font-medium w-8 shrink-0">Cc</span>
-                    <input
-                      type="email"
-                      placeholder="Cc recipients"
-                      value={composeCc}
-                      onChange={(e) => setComposeCc(e.target.value)}
-                      className="flex-1 bg-transparent py-0.5 text-sm text-[#1f1f1f] placeholder-[#747775] focus:outline-none"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setShowCc(false);
-                        setComposeCc('');
-                      }}
-                      className="text-[#747775] hover:text-[#1f1f1f] p-1"
-                    >
-                      <X className="w-3 h-3" />
-                    </button>
-                  </div>
-                )}
-
-                {/* Optional Bcc Row */}
-                {showBcc && (
-                  <div className="flex items-center px-4 py-1.5 border-b border-[#f1f3f4] gap-2">
-                    <span className="text-[#444746] font-medium w-8 shrink-0">Bcc</span>
-                    <input
-                      type="email"
-                      placeholder="Bcc recipients"
-                      value={composeBcc}
-                      onChange={(e) => setComposeBcc(e.target.value)}
-                      className="flex-1 bg-transparent py-0.5 text-sm text-[#1f1f1f] placeholder-[#747775] focus:outline-none"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setShowBcc(false);
-                        setComposeBcc('');
-                      }}
-                      className="text-[#747775] hover:text-[#1f1f1f] p-1"
-                    >
-                      <X className="w-3 h-3" />
-                    </button>
-                  </div>
-                )}
-
-                {/* Subject Row */}
-                <div className="flex items-center px-4 py-2 border-b border-[#dadce0]">
-                  <input
-                    type="text"
-                    placeholder="Subject"
-                    value={composeSubject}
-                    onChange={(e) => setComposeSubject(e.target.value)}
-                    className="w-full bg-transparent py-0.5 text-sm font-medium text-[#1f1f1f] placeholder-[#747775] focus:outline-none"
-                  />
-                </div>
-              </div>
-
-              {/* Message Body Canvas (ContentEditable for Live Rich Text WYSIWYG) */}
-              <div className="flex-1 overflow-y-auto p-4 flex flex-col">
-                {/* Confidential Mode Active Banner */}
-                {isConfidential && (
-                  <div className="mb-3 px-3 py-2 bg-[#e8f0fe] border border-[#d3e3fd] rounded-lg flex items-center justify-between text-xs text-[#041e49] shrink-0">
-                    <div className="flex items-center gap-2">
-                      <Lock className="w-3.5 h-3.5 text-[#0b57d0]" />
-                      <span>
-                        Confidential mode: Content expires in <b>{confidentialExpiry}</b>. Forwarding and copying disabled.
-                      </span>
-                    </div>
-                    <div className="flex items-center gap-2.5">
-                      <button
-                        type="button"
-                        onClick={() => setShowConfidentialModal(true)}
-                        className="text-[#0b57d0] font-semibold hover:underline"
-                      >
-                        Edit
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setIsConfidential(false);
-                          showToast('Confidential mode disabled', 'info');
-                        }}
-                        className="text-[#5f6368] hover:text-rose-600 p-0.5"
-                      >
-                        <X className="w-3.5 h-3.5" />
-                      </button>
-                    </div>
-                  </div>
-                )}
-
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+              {[
+                {
+                  icon: AtSign,
+                  title: 'Custom Domain Email',
+                  desc: 'Establish your brand with unlimited aliases and clean domain-mapped addresses like you@yourcompany.com.',
+                  action: 'Instant Domain Mapping',
+                },
+                {
+                  icon: Sliders,
+                  title: 'Centralized Administration',
+                  desc: 'Provision mailboxes, reset credentials, set storage quotas, and audit logs from a single control panel.',
+                  action: 'Role-Based Governance',
+                },
+                {
+                  icon: ShieldCheck,
+                  title: 'Advanced Authentication',
+                  desc: 'Pre-configured SPF, DKIM, and DMARC enforcement guaranteeing high inbox deliverability.',
+                  action: 'Automated DNS Records',
+                },
+                {
+                  icon: Server,
+                  title: 'Self-Hosted Infrastructure',
+                  desc: 'Operate on dedicated, sovereign email server nodes designed for data ownership and zero third-party snooping.',
+                  action: 'Sovereign Data Storage',
+                },
+              ].map((card) => (
                 <div
-                  ref={editorRef}
-                  contentEditable
-                  suppressContentEditableWarning
-                  onInput={(e) => setComposeBody(e.currentTarget.innerHTML)}
-                  onClick={(e) => {
-                    const target = e.target as HTMLElement;
-                    // 1. Cut button click (Top right on image)
-                    const cutBtn = target.closest('.ffmail-img-cut-btn');
-                    if (cutBtn) {
-                      e.preventDefault();
-                      e.stopPropagation();
-                      const wrapper = cutBtn.closest('.ffmail-img-wrapper');
-                      if (wrapper) {
-                        wrapper.remove();
-                        if (editorRef.current) setComposeBody(editorRef.current.innerHTML);
-                        showToast('Image cut / removed.', 'info');
-                      }
-                      return;
-                    }
-                    // 2. Resize buttons click (S, M, L)
-                    const sizeBtn = target.closest('.ffmail-img-size-btn') as HTMLElement;
-                    if (sizeBtn) {
-                      e.preventDefault();
-                      e.stopPropagation();
-                      const size = sizeBtn.getAttribute('data-size');
-                      const wrapper = sizeBtn.closest('.ffmail-img-wrapper') as HTMLElement;
-                      if (wrapper && size) {
-                        wrapper.style.maxWidth = size;
-                        const img = wrapper.querySelector('img');
-                        if (img) {
-                          img.style.maxHeight = size === '200px' ? '180px' : size === '340px' ? '280px' : '420px';
-                        }
-                        if (editorRef.current) setComposeBody(editorRef.current.innerHTML);
-                        showToast(`Image resized to ${size}`, 'info');
-                      }
-                    }
-                  }}
-                  className="flex-1 min-h-[160px] outline-none text-xs leading-relaxed text-[#1f1f1f] font-sans"
-                  style={{ wordBreak: 'break-word' }}
-                />
-
-                {/* Attachments Pills */}
-                {attachments.length > 0 && (
-                  <div className="mt-3 pt-2 border-t border-[#f1f3f4] flex flex-wrap gap-2">
-                    {attachments.map((att, idx) => (
-                      <div
-                        key={idx}
-                        className="inline-flex items-center gap-1.5 bg-[#f2f6fc] border border-[#d3e3fd] text-[#0b57d0] px-2.5 py-1 rounded text-[11px] font-medium"
-                      >
-                        <Paperclip className="w-3 h-3" />
-                        <span className="truncate max-w-[150px]">{att.name}</span>
-                        <span className="text-[#747775]">({att.size})</span>
-                        <button
-                          type="button"
-                          onClick={() => setAttachments((prev) => prev.filter((_, i) => i !== idx))}
-                          className="hover:text-red-500 ml-1"
-                        >
-                          <X className="w-3 h-3" />
-                        </button>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
-
-              {/* Rich Text Formatting Toolbar (Responsive on Mobile with Touch Scroll) */}
-              {showFormatBar && (
-                <div
-                  className="mx-2 sm:mx-3 mb-2 px-2 py-1 bg-[#edf2fa] border border-[#d3e3fd] rounded-lg flex items-center gap-1 sm:gap-1 text-[#444746] text-xs select-none relative overflow-x-auto no-scrollbar touch-pan-x"
+                  key={card.title}
+                  className="relative p-5 sm:p-7 rounded-2xl bg-white border border-slate-200/80 hover:border-[#315bdb] shadow-xs hover:shadow-[0_16px_40px_-8px_rgba(49,91,219,0.18)] transition-all duration-300 flex flex-col justify-between group cursor-pointer hover:-translate-y-1 overflow-hidden"
                 >
-                  {/* Font Family Select */}
-                  <select
-                    onChange={(e) => formatText('fontName', e.target.value)}
-                    className="shrink-0 bg-transparent hover:bg-white/80 rounded px-1.5 py-0.5 text-[11px] font-medium focus:outline-none cursor-pointer max-w-[85px] sm:max-w-none truncate"
-                    defaultValue="Sans-Serif"
-                  >
-                    <option value="Arial, sans-serif">Sans Serif</option>
-                    <option value="Georgia, serif">Serif</option>
-                    <option value="'Courier New', monospace">Fixed Width</option>
-                    <option value="'Trebuchet MS', sans-serif">Trebuchet MS</option>
-                    <option value="Verdana, sans-serif">Verdana</option>
-                  </select>
+                  {/* Glowing top gradient bar on hover */}
+                  <div className="absolute top-0 left-0 right-0 h-1 bg-transparent group-hover:bg-gradient-to-r group-hover:from-[#0340c2] group-hover:via-[#315bdb] group-hover:to-[#60a5fa] transition-all duration-300" />
 
-                  <div className="w-[1px] h-3.5 bg-[#c4c7c5] mx-0.5 shrink-0"></div>
-
-                  {/* Font Size Select */}
-                  <select
-                    onChange={(e) => formatText('fontSize', e.target.value)}
-                    className="shrink-0 bg-transparent hover:bg-white/80 rounded px-1.5 py-0.5 text-[11px] font-medium focus:outline-none cursor-pointer max-w-[70px] sm:max-w-none truncate"
-                    defaultValue="3"
-                  >
-                    <option value="1">Small</option>
-                    <option value="3">Normal</option>
-                    <option value="5">Large</option>
-                    <option value="7">Huge</option>
-                  </select>
-
-                  <div className="w-[1px] h-3.5 bg-[#c4c7c5] mx-0.5 shrink-0"></div>
-
-                  {/* Bold */}
-                  <button
-                    type="button"
-                    title="Bold (Ctrl+B)"
-                    onClick={() => formatText('bold')}
-                    className="shrink-0 p-1.5 sm:p-1 rounded hover:bg-white/80 font-bold"
-                  >
-                    <Bold className="w-3.5 h-3.5" />
-                  </button>
-
-                  {/* Italic */}
-                  <button
-                    type="button"
-                    title="Italic (Ctrl+I)"
-                    onClick={() => formatText('italic')}
-                    className="shrink-0 p-1.5 sm:p-1 rounded hover:bg-white/80 italic"
-                  >
-                    <Italic className="w-3.5 h-3.5" />
-                  </button>
-
-                  {/* Underline */}
-                  <button
-                    type="button"
-                    title="Underline (Ctrl+U)"
-                    onClick={() => formatText('underline')}
-                    className="shrink-0 p-1.5 sm:p-1 rounded hover:bg-white/80 underline"
-                  >
-                    <Underline className="w-3.5 h-3.5" />
-                  </button>
-
-                  {/* Strikethrough */}
-                  <button
-                    type="button"
-                    title="Strikethrough"
-                    onClick={() => formatText('strikeThrough')}
-                    className="shrink-0 p-1.5 sm:p-1 rounded hover:bg-white/80"
-                  >
-                    <Strikethrough className="w-3.5 h-3.5" />
-                  </button>
-
-                  <div className="w-[1px] h-3.5 bg-[#c4c7c5] mx-0.5 shrink-0"></div>
-
-                  {/* Color Palette Triggers (Text & Background Color) */}
-                  <div className="flex items-center gap-0.5 shrink-0">
-                    {/* 1. Font Color Button (A ▾) */}
-                    <button
-                      type="button"
-                      title="Text color"
-                      onClick={() => setShowColorPicker(!showColorPicker)}
-                      className={`px-1.5 py-1 flex items-center gap-0.5 rounded transition ${showColorPicker ? 'bg-[#d3e3fd] text-[#041e49]' : 'hover:bg-white/90 text-[#201f1e]'
-                        }`}
-                    >
-                      <div className="flex flex-col items-center justify-center">
-                        <span className="font-bold text-xs leading-none text-[#201f1e]">A</span>
-                        <span
-                          className="w-3.5 h-[3px] rounded-full mt-0.5"
-                          style={{ backgroundColor: currentTextColor }}
-                        />
-                      </div>
-                      <ChevronDown className="w-2.5 h-2.5 text-[#444746]" />
-                    </button>
-
-                    {/* 2. Highlight Color Button (✏️ ▾) */}
-                    <button
-                      type="button"
-                      title="Highlight color"
-                      onClick={() => setShowColorPicker(!showColorPicker)}
-                      className={`px-1.5 py-1 flex items-center gap-0.5 rounded transition ${showColorPicker ? 'bg-[#d3e3fd]' : 'hover:bg-white/90'
-                        }`}
-                    >
-                      <div className="flex flex-col items-center justify-center">
-                        <Pencil className="w-3.5 h-3.5 text-[#444746]" />
-                        <span
-                          className="w-3.5 h-[2.5px] rounded-full mt-0.5"
-                          style={{ backgroundColor: currentBgColor === 'transparent' ? '#0078d4' : currentBgColor }}
-                        />
-                      </div>
-                      <ChevronDown className="w-2.5 h-2.5 text-[#444746]" />
-                    </button>
-                  </div>
-
-                  {/* Dual-Column Professional Color Popover (Exact Match to User's Uploaded Image) */}
-                  {showColorPicker && (
-                    <>
-                      <div
-                        className="fixed inset-0 z-40"
-                        onClick={() => setShowColorPicker(false)}
-                      />
-                      <div className="absolute bottom-full mb-2 left-0 sm:left-4 right-0 sm:right-auto mx-1 sm:mx-0 bg-white border border-[#dadce0] rounded-xl shadow-2xl p-3 sm:p-4 z-50 select-none animate-in fade-in zoom-in-95 duration-150 max-h-[75vh] overflow-y-auto">
-                        <div className="flex flex-col sm:flex-row gap-4 sm:gap-8">
-                          {/* Left Column: Background colour */}
-                          <div>
-                            <div className="text-sm font-normal text-[#202124] mb-3">
-                              Background colour
-                            </div>
-
-                            {/* Grayscale Row (7 squares) */}
-                            <div className="flex items-center gap-[3px] mb-1.5">
-                              {PALETTE_GRAYSCALE.map((color, idx) => (
-                                <button
-                                  key={idx}
-                                  type="button"
-                                  title={color}
-                                  onMouseDown={(e) => e.preventDefault()}
-                                  onClick={() => applyHighlightColor(color)}
-                                  className={`w-[17px] h-[17px] rounded-[2px] transition hover:scale-125 cursor-pointer ${color === '#efefef' || color === '#ffffff' ? 'border border-[#dadce0]' : ''
-                                    }`}
-                                  style={{ backgroundColor: color }}
-                                />
-                              ))}
-                            </div>
-
-                            {/* Saturated Rainbow Row (8 squares) */}
-                            <div className="flex items-center gap-[3px] mb-1.5">
-                              {PALETTE_HUES.map((color, idx) => (
-                                <button
-                                  key={idx}
-                                  type="button"
-                                  title={color}
-                                  onMouseDown={(e) => e.preventDefault()}
-                                  onClick={() => applyHighlightColor(color)}
-                                  className="w-[17px] h-[17px] rounded-[2px] transition hover:scale-125 cursor-pointer"
-                                  style={{ backgroundColor: color }}
-                                />
-                              ))}
-                            </div>
-
-                            {/* Matrix (8 columns x 6 rows) */}
-                            <div className="flex flex-col gap-[3px]">
-                              {PALETTE_MATRIX.map((row, rIdx) => (
-                                <div key={rIdx} className="flex items-center gap-[3px]">
-                                  {row.map((color, cIdx) => (
-                                    <button
-                                      key={cIdx}
-                                      type="button"
-                                      title={color}
-                                      onMouseDown={(e) => e.preventDefault()}
-                                      onClick={() => applyHighlightColor(color)}
-                                      className="w-[17px] h-[17px] rounded-[2px] transition hover:scale-125 cursor-pointer"
-                                      style={{ backgroundColor: color }}
-                                    />
-                                  ))}
-                                </div>
-                              ))}
-                            </div>
-                          </div>
-
-                          {/* Right Column: Text colour */}
-                          <div>
-                            <div className="text-sm font-normal text-[#202124] mb-3">
-                              Text colour
-                            </div>
-
-                            {/* Grayscale Row (7 squares) */}
-                            <div className="flex items-center gap-[3px] mb-1.5">
-                              {PALETTE_GRAYSCALE.map((color, idx) => (
-                                <button
-                                  key={idx}
-                                  type="button"
-                                  title={color}
-                                  onMouseDown={(e) => e.preventDefault()}
-                                  onClick={() => applyTextColor(color)}
-                                  className={`w-[17px] h-[17px] rounded-[2px] transition hover:scale-125 cursor-pointer ${color === '#efefef' || color === '#ffffff' ? 'border border-[#dadce0]' : ''
-                                    }`}
-                                  style={{ backgroundColor: color }}
-                                />
-                              ))}
-                            </div>
-
-                            {/* Saturated Rainbow Row (8 squares) */}
-                            <div className="flex items-center gap-[3px] mb-1.5">
-                              {PALETTE_HUES.map((color, idx) => (
-                                <button
-                                  key={idx}
-                                  type="button"
-                                  title={color}
-                                  onMouseDown={(e) => e.preventDefault()}
-                                  onClick={() => applyTextColor(color)}
-                                  className="w-[17px] h-[17px] rounded-[2px] transition hover:scale-125 cursor-pointer"
-                                  style={{ backgroundColor: color }}
-                                />
-                              ))}
-                            </div>
-
-                            {/* Matrix (8 columns x 6 rows) */}
-                            <div className="flex flex-col gap-[3px]">
-                              {PALETTE_MATRIX.map((row, rIdx) => (
-                                <div key={rIdx} className="flex items-center gap-[3px]">
-                                  {row.map((color, cIdx) => (
-                                    <button
-                                      key={cIdx}
-                                      type="button"
-                                      title={color}
-                                      onMouseDown={(e) => e.preventDefault()}
-                                      onClick={() => applyTextColor(color)}
-                                      className="w-[17px] h-[17px] rounded-[2px] transition hover:scale-125 cursor-pointer"
-                                      style={{ backgroundColor: color }}
-                                    />
-                                  ))}
-                                </div>
-                              ))}
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                    </>
-                  )}
-
-                  <div className="w-[1px] h-3.5 bg-[#c4c7c5] mx-0.5 shrink-0"></div>
-
-                  {/* Align Left */}
-                  <button
-                    type="button"
-                    title="Align Left"
-                    onClick={() => formatText('justifyLeft')}
-                    className="shrink-0 p-1 rounded hover:bg-white/80"
-                  >
-                    <AlignLeft className="w-3.5 h-3.5" />
-                  </button>
-
-                  {/* Align Center */}
-                  <button
-                    type="button"
-                    title="Align Center"
-                    onClick={() => formatText('justifyCenter')}
-                    className="shrink-0 p-1 rounded hover:bg-white/80"
-                  >
-                    <AlignCenter className="w-3.5 h-3.5" />
-                  </button>
-
-                  {/* Align Right */}
-                  <button
-                    type="button"
-                    title="Align Right"
-                    onClick={() => formatText('justifyRight')}
-                    className="shrink-0 p-1 rounded hover:bg-white/80"
-                  >
-                    <AlignRight className="w-3.5 h-3.5" />
-                  </button>
-
-                  <div className="w-[1px] h-3.5 bg-[#c4c7c5] mx-0.5 shrink-0"></div>
-
-                  {/* Numbered List */}
-                  <button
-                    type="button"
-                    title="Numbered List"
-                    onClick={() => formatText('insertOrderedList')}
-                    className="shrink-0 p-1 rounded hover:bg-white/80"
-                  >
-                    <ListOrdered className="w-3.5 h-3.5" />
-                  </button>
-
-                  {/* Bulleted List */}
-                  <button
-                    type="button"
-                    title="Bulleted List"
-                    onClick={() => formatText('insertUnorderedList')}
-                    className="shrink-0 p-1 rounded hover:bg-white/80"
-                  >
-                    <List className="w-3.5 h-3.5" />
-                  </button>
-
-                  {/* Quote */}
-
-
-                  {/* Remove Formatting */}
-                  <button
-                    type="button"
-                    title="Clear Formatting"
-                    onClick={() => formatText('removeFormat')}
-                    className="shrink-0 p-1 rounded hover:bg-white/80"
-                  >
-                    <RemoveFormatting className="w-3.5 h-3.5" />
-                  </button>
-                </div>
-              )}
-
-              {/* Bottom Action Bar (Image 2 style) */}
-              <div className="px-4 py-2.5 border-t border-[#dadce0] bg-white flex items-center justify-between select-none relative">
-                {/* Left: Send Button + Action Icons */}
-                <div className="flex items-center gap-1.5 flex-wrap">
-                  {/* Send Button with Split Dropdown */}
-                  <div className="relative inline-flex rounded-full shadow-sm">
-                    <button
-                      type="button"
-                      disabled={isSending}
-                      onClick={() => handleSendMessage()}
-                      className="bg-[#0b57d0] hover:bg-[#0842a0] text-white text-xs font-semibold px-4 py-2 rounded-l-full flex items-center gap-1.5 transition disabled:opacity-50"
-                    >
-                      {isSending ? (
-                        <>
-                          <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                          <span>Sending...</span>
-                        </>
-                      ) : (
-                        <span>Send</span>
-                      )}
-                    </button>
-                    <button
-                      type="button"
-                      title="Schedule send"
-                      className="bg-[#0b57d0] hover:bg-[#0842a0] text-white px-2 py-2 rounded-r-full border-l border-blue-600 transition"
-                      onClick={() => setShowScheduleMenu(!showScheduleMenu)}
-                    >
-                      <ChevronDown className="w-3.5 h-3.5" />
-                    </button>
-
-                    {/* Schedule Send Dropdown Menu */}
-                    {showScheduleMenu && (
-                      <>
-                        <div className="fixed inset-0 z-40" onClick={() => setShowScheduleMenu(false)} />
-                        <div className="absolute bottom-11 left-0 bg-white border border-[#dadce0] rounded-xl shadow-2xl py-2 z-50 w-56 text-xs text-[#202124] animate-in fade-in zoom-in-95 duration-100">
-                          <div className="px-3 py-1.5 text-[11px] font-semibold text-[#5f6368] uppercase tracking-wider">
-                            Schedule send
-                          </div>
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setShowScheduleMenu(false);
-                              showToast('Message scheduled for tomorrow morning (8:00 AM)', 'info');
-                            }}
-                            className="w-full text-left px-4 py-2 hover:bg-[#f1f3f4] flex items-center justify-between transition"
-                          >
-                            <span>Tomorrow morning</span>
-                            <span className="text-[11px] text-[#5f6368]">8:00 AM</span>
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setShowScheduleMenu(false);
-                              showToast('Message scheduled for tomorrow afternoon (1:00 PM)', 'info');
-                            }}
-                            className="w-full text-left px-4 py-2 hover:bg-[#f1f3f4] flex items-center justify-between transition"
-                          >
-                            <span>Tomorrow afternoon</span>
-                            <span className="text-[11px] text-[#5f6368]">1:00 PM</span>
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setShowScheduleMenu(false);
-                              showToast('Message scheduled for Monday morning (8:00 AM)', 'info');
-                            }}
-                            className="w-full text-left px-4 py-2 hover:bg-[#f1f3f4] flex items-center justify-between transition"
-                          >
-                            <span>Monday morning</span>
-                            <span className="text-[11px] text-[#5f6368]">8:00 AM</span>
-                          </button>
-                        </div>
-                      </>
-                    )}
-                  </div>
-
-                  {/* T Toggle Format Bar (Image Style) */}
-                  <button
-                    type="button"
-                    title="Formatting options"
-                    onClick={() => setShowFormatBar(!showFormatBar)}
-                    className={`w-7 h-7 rounded-full transition flex items-center justify-center ${showFormatBar ? 'bg-[#d3e3fd] text-[#0b57d0]' : 'hover:bg-[#f1f3f4] text-[#444746]'
-                      }`}
-                  >
-                    <span className="font-serif text-sm font-semibold leading-none">T</span>
-                  </button>
-
-                  {/* Hidden File Input */}
-                  <input
-                    type="file"
-                    ref={fileInputRef}
-                    multiple
-                    onChange={handleFileUpload}
-                    className="hidden"
-                  />
-
-                  {/* 1. Attachment Paperclip */}
-                  <button
-                    type="button"
-                    title="Attach files"
-                    onClick={() => fileInputRef.current?.click()}
-                    className="p-2 rounded-full hover:bg-[#f1f3f4] text-[#444746] transition"
-                  >
-                    <Paperclip className="w-4 h-4" />
-                  </button>
-
-                  {/* 2. Insert Link (Professional Dialog) */}
-                  <button
-                    type="button"
-                    title="Insert link (Ctrl+K)"
-                    onClick={handleOpenLinkModal}
-                    className="p-2 rounded-full hover:bg-[#f1f3f4] text-[#444746] transition"
-                  >
-                    <Link2 className="w-4 h-4" />
-                  </button>
-
-                  {/* 3. Insert Emoji (Categorized Popup) */}
-                  <div className="relative">
-                    <button
-                      type="button"
-                      title="Insert emoji"
-                      onClick={() => setShowEmojiPicker(!showEmojiPicker)}
-                      className={`p-2 rounded-full transition ${showEmojiPicker ? 'bg-[#d3e3fd] text-[#0b57d0]' : 'hover:bg-[#f1f3f4] text-[#444746]'
-                        }`}
-                    >
-                      <Smile className="w-4 h-4" />
-                    </button>
-
-                    {showEmojiPicker && (
-                      <>
-                        <div className="fixed inset-0 z-40" onClick={() => setShowEmojiPicker(false)} />
-                        <div className="absolute bottom-11 left-0 bg-white border border-[#dadce0] rounded-xl shadow-2xl p-3 z-50 w-64 select-none animate-in fade-in zoom-in-95 duration-100">
-                          <div className="text-[11px] font-semibold text-[#5f6368] mb-2 uppercase tracking-wider">
-                            Popular Emojis
-                          </div>
-                          <div className="grid grid-cols-6 gap-1 place-items-center">
-                            {[
-                              '😊', '😂', '👍', '❤️', '🎉', '🔥',
-                              '✨', '💼', '🚀', '🙏', '💯', '👏',
-                              '🤝', '⭐', '💡', '✅', '📌', '✉️',
-                              '😃', '🥳', '🙌', '🎯', '💪', '👌',
-                            ].map((emo) => (
-                              <button
-                                key={emo}
-                                type="button"
-                                className="text-lg hover:scale-130 transition p-1.5 rounded hover:bg-[#f1f3f4]"
-                                onMouseDown={(e) => e.preventDefault()}
-                                onClick={() => {
-                                  formatText('insertText', emo);
-                                  setShowEmojiPicker(false);
-                                }}
-                              >
-                                {emo}
-                              </button>
-                            ))}
-                          </div>
-                        </div>
-                      </>
-                    )}
-                  </div>
-
-                  {/* 4. Google Drive (Authentic SVG Logo & Drive Picker Modal) */}
-                  <button
-                    type="button"
-                    title="Insert files using Google Drive"
-                    onClick={() => setShowDriveModal(true)}
-                    className="p-2 rounded-full hover:bg-[#f1f3f4] text-[#444746] transition flex items-center justify-center"
-                  >
-                    <svg
-                      className="w-[18px] h-[18px] text-[#444746]"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    >
-                      <path d="M12 2.5a2 2 0 0 1 1.73 1l7.5 13a2 2 0 0 1-1.73 3H4.5a2 2 0 0 1-1.73-3l7.5-13a2 2 0 0 1 1.73-1z" />
-                      <path d="M12 8.5l3.8 6.5H8.2L12 8.5z" />
-                    </svg>
-                  </button>
-
-                  {/* 5. Insert Photo (Upload from computer & Web address URL) */}
-                  <button
-                    type="button"
-                    title="Insert photo"
-                    onClick={() => setShowPhotoModal(true)}
-                    className="p-2 rounded-full hover:bg-[#f1f3f4] text-[#444746] transition"
-                  >
-                    <Image className="w-4 h-4" />
-                  </button>
-
-                  {/* 6. Toggle Confidential Mode / Lock */}
-                  <button
-                    type="button"
-                    title="Toggle confidential mode"
-                    onClick={() => setShowConfidentialModal(true)}
-                    className={`p-2 rounded-full transition ${isConfidential ? 'bg-[#d3e3fd] text-[#0b57d0]' : 'hover:bg-[#f1f3f4] text-[#444746]'
-                      }`}
-                  >
-                    <Lock className="w-4 h-4" />
-                  </button>
-
-                  {/* 7. Insert Signature (Dropdown Menu & Manage Dialog) */}
-                  <div className="relative">
-                    <button
-                      type="button"
-                      title="Insert signature"
-                      onClick={() => setShowSignatureMenu(!showSignatureMenu)}
-                      className={`p-2 rounded-full transition ${showSignatureMenu ? 'bg-[#d3e3fd] text-[#0b57d0]' : 'hover:bg-[#f1f3f4] text-[#444746]'
-                        }`}
-                    >
-                      <PenTool className="w-4 h-4" />
-                    </button>
-
-                    {showSignatureMenu && (
-                      <>
-                        <div className="fixed inset-0 z-40" onClick={() => setShowSignatureMenu(false)} />
-                        <div className="absolute bottom-11 left-0 bg-white border border-[#dadce0] rounded-xl shadow-2xl py-2 z-50 w-56 text-xs text-[#202124] animate-in fade-in zoom-in-95 duration-100">
-                          <div className="px-3 py-1.5 text-[11px] font-semibold text-[#5f6368] uppercase tracking-wider">
-                            Signature
-                          </div>
-                          <button
-                            type="button"
-                            onClick={handleInsertSignature}
-                            className="w-full text-left px-4 py-2 hover:bg-[#f1f3f4] flex items-center gap-2 transition"
-                          >
-                            <PenTool className="w-3.5 h-3.5 text-[#0b57d0]" />
-                            <span>Insert {savedSignature ? 'Custom' : 'Default'} Signature</span>
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setShowSignatureMenu(false);
-                              setShowSignatureModal(true);
-                            }}
-                            className="w-full text-left px-4 py-2 hover:bg-[#f1f3f4] flex items-center gap-2 border-t border-[#edebe9] text-[#5f6368] hover:text-[#1f1f1f] transition"
-                          >
-                            <Settings className="w-3.5 h-3.5" />
-                            <span>Manage Signatures...</span>
-                          </button>
-                        </div>
-                      </>
-                    )}
-                  </div>
-
-                  {/* 8. More Options Dropdown */}
-                  <div className="relative">
-                    <button
-                      type="button"
-                      title="More options"
-                      onClick={() => setShowMoreMenu(!showMoreMenu)}
-                      className="p-2 rounded-full hover:bg-[#f1f3f4] text-[#444746] transition"
-                    >
-                      <MoreVertical className="w-4 h-4" />
-                    </button>
-
-                    {showMoreMenu && (
-                      <>
-                        <div className="fixed inset-0 z-40" onClick={() => setShowMoreMenu(false)} />
-                        <div className="absolute bottom-11 left-0 bg-white border border-[#dadce0] rounded-xl shadow-2xl py-1.5 z-50 w-48 text-xs text-[#202124] animate-in fade-in zoom-in-95 duration-100">
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setShowMoreMenu(false);
-                              handleSaveDraft();
-                            }}
-                            className="w-full text-left px-4 py-2 hover:bg-[#f1f3f4] flex items-center gap-2 transition"
-                          >
-                            <FileText className="w-3.5 h-3.5 text-[#5f6368]" />
-                            <span>Save as draft</span>
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setShowMoreMenu(false);
-                              showToast('Spell check: No errors found.', 'success');
-                            }}
-                            className="w-full text-left px-4 py-2 hover:bg-[#f1f3f4] flex items-center gap-2 transition"
-                          >
-                            <CheckSquare className="w-3.5 h-3.5 text-[#5f6368]" />
-                            <span>Check spelling</span>
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setShowMoreMenu(false);
-                              showToast('Read receipt will be requested.', 'info');
-                            }}
-                            className="w-full text-left px-4 py-2 hover:bg-[#f1f3f4] flex items-center gap-2 transition"
-                          >
-                            <Mail className="w-3.5 h-3.5 text-[#5f6368]" />
-                            <span>Request read receipt</span>
-                          </button>
-                        </div>
-                      </>
-                    )}
-                  </div>
-                </div>
-
-                {/* Right: Discard Draft Trash Button */}
-                <button
-                  type="button"
-                  title="Discard draft"
-                  onClick={() => {
-                    setIsComposeOpen(false);
-                    setComposeTo('');
-                    setComposeCc('');
-                    setComposeBcc('');
-                    setShowCc(false);
-                    setShowBcc(false);
-                    setComposeSubject('');
-                    setComposeBody('');
-                    setAttachments([]);
-                    setIsConfidential(false);
-                    if (editorRef.current) editorRef.current.innerHTML = '';
-                    showToast('Draft discarded.', 'info');
-                  }}
-                  className="p-2 rounded-full hover:bg-rose-50 text-[#444746] hover:text-rose-600 transition"
-                >
-                  <Trash2 className="w-4 h-4" />
-                </button>
-              </div>
-            </div>
-          )}
-        </>
-      )}
-
-      {/* -------------------- MODALS & DIALOGS (Zero Browser Alerts) -------------------- */}
-
-      {/* 1. Insert Link Modal */}
-      {showLinkModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-4 animate-in fade-in duration-150">
-          <div className="bg-white rounded-xl shadow-2xl border border-[#dadce0] w-full max-w-md overflow-hidden animate-in zoom-in-95 duration-150 select-none">
-            <div className="px-5 py-3.5 border-b border-[#dadce0] flex items-center justify-between bg-[#f8fafd]">
-              <h3 className="text-sm font-semibold text-[#202124] flex items-center gap-2">
-                <Link2 className="w-4 h-4 text-[#0b57d0]" />
-                <span>Insert link</span>
-              </h3>
-              <button
-                type="button"
-                onClick={() => setShowLinkModal(false)}
-                className="text-[#5f6368] hover:text-[#202124] p-1 rounded-full hover:bg-gray-200 transition"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-
-            <div className="p-5 space-y-4">
-              <div>
-                <label className="block text-xs font-semibold text-[#444746] mb-1.5">
-                  Text to display
-                </label>
-                <input
-                  type="text"
-                  value={linkText}
-                  onChange={(e) => setLinkText(e.target.value)}
-                  placeholder="e.g. FlutterFlirt Mail or Click here"
-                  className="w-full px-3 py-2 border border-[#dadce0] rounded-lg text-xs text-[#1f1f1f] focus:outline-none focus:border-[#0b57d0] focus:ring-1 focus:ring-[#0b57d0]"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold text-[#444746] mb-1.5">
-                  Web address (URL)
-                </label>
-                <input
-                  type="text"
-                  value={linkUrl}
-                  onChange={(e) => setLinkUrl(e.target.value)}
-                  placeholder="https://codeaddabot.in"
-                  className="w-full px-3 py-2 border border-[#dadce0] rounded-lg text-xs text-[#1f1f1f] focus:outline-none focus:border-[#0b57d0] focus:ring-1 focus:ring-[#0b57d0]"
-                />
-              </div>
-            </div>
-
-            <div className="px-5 py-3 bg-[#f8fafd] border-t border-[#dadce0] flex items-center justify-end gap-2">
-              <button
-                type="button"
-                onClick={() => setShowLinkModal(false)}
-                className="px-4 py-1.5 text-xs font-medium text-[#444746] hover:bg-[#eaeef4] rounded-lg transition"
-              >
-                Cancel
-              </button>
-              <button
-                type="button"
-                onClick={handleApplyLink}
-                className="px-4 py-1.5 text-xs font-semibold text-white bg-[#0b57d0] hover:bg-[#0842a0] rounded-lg transition shadow-sm"
-              >
-                Apply
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* 2. Insert Photo Modal (Upload file & Web URL) */}
-      {showPhotoModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-4 animate-in fade-in duration-150">
-          <div className="bg-white rounded-xl shadow-2xl border border-[#dadce0] w-full max-w-lg overflow-hidden animate-in zoom-in-95 duration-150 select-none">
-            <div className="px-5 py-3.5 border-b border-[#dadce0] flex items-center justify-between bg-[#f8fafd]">
-              <h3 className="text-sm font-semibold text-[#202124] flex items-center gap-2">
-                <Image className="w-4 h-4 text-[#0b57d0]" />
-                <span>Insert photo</span>
-              </h3>
-              <button
-                type="button"
-                onClick={() => {
-                  setShowPhotoModal(false);
-                  setPhotoPreview(null);
-                  setPhotoUrl('');
-                }}
-                className="text-[#5f6368] hover:text-[#202124] p-1 rounded-full hover:bg-gray-200 transition"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-
-            {/* Tabs: Upload / Web URL */}
-            <div className="flex border-b border-[#dadce0] px-5 pt-2 bg-[#f8fafd]">
-              <button
-                type="button"
-                onClick={() => setPhotoTab('upload')}
-                className={`pb-2.5 px-3 text-xs font-semibold border-b-2 transition ${photoTab === 'upload'
-                  ? 'border-[#0b57d0] text-[#0b57d0]'
-                  : 'border-transparent text-[#5f6368] hover:text-[#1f1f1f]'
-                  }`}
-              >
-                Upload from computer
-              </button>
-              <button
-                type="button"
-                onClick={() => setPhotoTab('url')}
-                className={`pb-2.5 px-3 text-xs font-semibold border-b-2 transition ${photoTab === 'url'
-                  ? 'border-[#0b57d0] text-[#0b57d0]'
-                  : 'border-transparent text-[#5f6368] hover:text-[#1f1f1f]'
-                  }`}
-              >
-                Web address (URL)
-              </button>
-            </div>
-
-            <div className="p-5">
-              {photoTab === 'upload' ? (
-                <div>
-                  <input
-                    type="file"
-                    ref={imageInputRef}
-                    accept="image/*"
-                    onChange={handlePhotoFileChange}
-                    className="hidden"
-                  />
-                  {!photoPreview ? (
-                    <div
-                      onClick={() => imageInputRef.current?.click()}
-                      className="border-2 border-dashed border-[#c4c7c5] hover:border-[#0b57d0] rounded-xl p-8 flex flex-col items-center justify-center text-center cursor-pointer transition bg-[#f8fafd] hover:bg-[#f0f4f9]"
-                    >
-                      <div className="w-12 h-12 rounded-full bg-[#d3e3fd] text-[#0b57d0] flex items-center justify-center mb-3">
-                        <Image className="w-6 h-6" />
-                      </div>
-                      <p className="text-xs font-semibold text-[#1f1f1f] mb-1">
-                        Choose photo to upload
-                      </p>
-                      <p className="text-[11px] text-[#5f6368]">
-                        Supports PNG, JPG, GIF, WebP, SVG
-                      </p>
+                  <div className="space-y-2.5 sm:space-y-4">
+                    <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-[#cad6ff]/50 flex items-center justify-center text-[#315bdb] group-hover:bg-[#315bdb] group-hover:text-white transition-all duration-300 shadow-xs">
+                      <card.icon className="w-5 h-5 sm:w-6 sm:h-6" />
                     </div>
-                  ) : (
-                    <div className="space-y-3">
-                      <div className="relative rounded-lg overflow-hidden border border-[#dadce0] max-h-56 flex items-center justify-center bg-gray-50 p-2">
-                        <img src={photoPreview} alt="Preview" className="max-h-52 object-contain rounded" />
-                        <button
-                          type="button"
-                          onClick={() => setPhotoPreview(null)}
-                          className="absolute top-2 right-2 bg-black/60 hover:bg-black/80 text-white p-1 rounded-full transition"
-                        >
-                          <X className="w-3.5 h-3.5" />
-                        </button>
-                      </div>
-                      <button
-                        type="button"
-                        onClick={() => imageInputRef.current?.click()}
-                        className="text-xs text-[#0b57d0] font-medium hover:underline"
-                      >
-                        Change photo
-                      </button>
-                    </div>
-                  )}
-                </div>
-              ) : (
-                <div className="space-y-3">
-                  <div>
-                    <label className="block text-xs font-semibold text-[#444746] mb-1.5">
-                      Paste image URL
-                    </label>
-                    <input
-                      type="text"
-                      value={photoUrl}
-                      onChange={(e) => setPhotoUrl(e.target.value)}
-                      placeholder="https://example.com/photo.png"
-                      className="w-full px-3 py-2 border border-[#dadce0] rounded-lg text-xs text-[#1f1f1f] focus:outline-none focus:border-[#0b57d0] focus:ring-1 focus:ring-[#0b57d0]"
-                    />
+                    <h3 className="text-[16.5px] sm:text-[18px] text-[#181c20] font-bold group-hover:text-[#315bdb] transition-colors">{card.title}</h3>
+                    <p className="text-[13.5px] sm:text-[14px] text-[#434654] leading-relaxed">{card.desc}</p>
                   </div>
-                  {photoUrl && (
-                    <div className="rounded-lg overflow-hidden border border-[#dadce0] p-2 bg-gray-50 max-h-48 flex items-center justify-center">
-                      <img
-                        src={photoUrl}
-                        alt="URL Preview"
-                        onError={() => showToast('Unable to preview image from URL', 'error')}
-                        className="max-h-44 object-contain rounded"
-                      />
-                    </div>
-                  )}
-                </div>
-              )}
-            </div>
-
-            <div className="px-5 py-3 bg-[#f8fafd] border-t border-[#dadce0] flex items-center justify-end gap-2">
-              <button
-                type="button"
-                onClick={() => {
-                  setShowPhotoModal(false);
-                  setPhotoPreview(null);
-                  setPhotoUrl('');
-                }}
-                className="px-4 py-1.5 text-xs font-medium text-[#444746] hover:bg-[#eaeef4] rounded-lg transition"
-              >
-                Cancel
-              </button>
-              <button
-                type="button"
-                onClick={handleApplyPhoto}
-                disabled={photoTab === 'upload' ? !photoPreview : !photoUrl}
-                className="px-4 py-1.5 text-xs font-semibold text-white bg-[#0b57d0] hover:bg-[#0842a0] rounded-lg transition shadow-sm disabled:opacity-40"
-              >
-                Insert Photo
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* 3. Google Drive Picker Modal */}
-      {showDriveModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-4 animate-in fade-in duration-150">
-          <div className="bg-white rounded-xl shadow-2xl border border-[#dadce0] w-full max-w-xl overflow-hidden animate-in zoom-in-95 duration-150 select-none flex flex-col max-h-[85vh]">
-            {/* Header */}
-            <div className="px-5 py-3.5 border-b border-[#dadce0] flex items-center justify-between bg-[#f8fafd]">
-              <div className="flex items-center gap-2.5">
-                <svg className="w-5 h-5 text-[#0b57d0]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M12 2.5a2 2 0 0 1 1.73 1l7.5 13a2 2 0 0 1-1.73 3H4.5a2 2 0 0 1-1.73-3l7.5-13a2 2 0 0 1 1.73-1z" />
-                  <path d="M12 8.5l3.8 6.5H8.2L12 8.5z" />
-                </svg>
-                <span className="text-sm font-semibold text-[#202124]">Insert files using Google Drive</span>
-              </div>
-              <button
-                type="button"
-                onClick={() => setShowDriveModal(false)}
-                className="text-[#5f6368] hover:text-[#202124] p-1 rounded-full hover:bg-gray-200 transition"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-
-            {/* Search & Tabs */}
-            <div className="p-4 border-b border-[#dadce0] bg-[#f8fafd] space-y-3">
-              <div className="relative">
-                <Search className="w-4 h-4 absolute left-3 top-2.5 text-[#5f6368]" />
-                <input
-                  type="text"
-                  placeholder="Search in Drive..."
-                  value={driveSearch}
-                  onChange={(e) => setDriveSearch(e.target.value)}
-                  className="w-full pl-9 pr-3 py-1.5 bg-white border border-[#dadce0] rounded-full text-xs text-[#1f1f1f] focus:outline-none focus:border-[#0b57d0]"
-                />
-              </div>
-              <div className="flex gap-4 text-xs font-semibold text-[#5f6368]">
-                <span className="text-[#0b57d0] border-b-2 border-[#0b57d0] pb-1 cursor-pointer">Recent</span>
-                <span className="hover:text-[#1f1f1f] cursor-pointer">My Drive</span>
-                <span className="hover:text-[#1f1f1f] cursor-pointer">Shared with me</span>
-              </div>
-            </div>
-
-            {/* Files List */}
-            <div className="p-4 overflow-y-auto flex-1 divide-y divide-gray-100">
-              {DRIVE_FILES.filter((f) => f.name.toLowerCase().includes(driveSearch.toLowerCase())).map((file) => (
-                <div
-                  key={file.id}
-                  onClick={() => setSelectedDriveFile(file.id === selectedDriveFile ? null : file.id)}
-                  className={`p-3 rounded-lg flex items-center justify-between cursor-pointer transition ${selectedDriveFile === file.id
-                    ? 'bg-[#d3e3fd]/40 border border-[#0b57d0]'
-                    : 'hover:bg-gray-50 border border-transparent'
-                    }`}
-                >
-                  <div className="flex items-center gap-3">
-                    <span className="text-xl">
-                      {file.type === 'pdf' ? '📄' : file.type === 'doc' ? '📝' : file.type === 'sheet' ? '📊' : '📑'}
-                    </span>
-                    <div>
-                      <p className="text-xs font-semibold text-[#1f1f1f]">{file.name}</p>
-                      <p className="text-[11px] text-[#5f6368]">{file.size} • {file.date}</p>
-                    </div>
+                  <div className="mt-4 sm:mt-6 pt-3 sm:pt-4 flex items-center text-[#315bdb] text-[13px] font-semibold border-t border-slate-100 group-hover:border-[#cad6ff]">
+                    <span>{card.action}</span>
+                    <ChevronRight className="w-4 h-4 ml-1 group-hover:translate-x-1.5 transition-transform" />
                   </div>
-                  {selectedDriveFile === file.id && (
-                    <CheckCircle className="w-4 h-4 text-[#0b57d0]" />
-                  )}
                 </div>
               ))}
             </div>
-
-            {/* Footer */}
-            <div className="px-5 py-3.5 bg-[#f8fafd] border-t border-[#dadce0] flex items-center justify-between">
-              <span className="text-[11px] text-[#5f6368]">
-                Insert as: <b className="text-[#1f1f1f]">Drive link</b>
-              </span>
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => setShowDriveModal(false)}
-                  className="px-4 py-1.5 text-xs font-medium text-[#444746] hover:bg-[#eaeef4] rounded-lg transition"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="button"
-                  disabled={!selectedDriveFile}
-                  onClick={() => {
-                    const file = DRIVE_FILES.find((f) => f.id === selectedDriveFile);
-                    if (file) handleInsertDriveFile(file);
-                  }}
-                  className="px-4 py-1.5 text-xs font-semibold text-white bg-[#0b57d0] hover:bg-[#0842a0] rounded-lg transition shadow-sm disabled:opacity-40"
-                >
-                  Insert
-                </button>
-              </div>
-            </div>
           </div>
-        </div>
-      )}
+        </section>
 
-      {/* 4. Confidential Mode Modal */}
-      {showConfidentialModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-4 animate-in fade-in duration-150">
-          <div className="bg-white rounded-xl shadow-2xl border border-[#dadce0] w-full max-w-md overflow-hidden animate-in zoom-in-95 duration-150 select-none">
-            <div className="px-5 py-3.5 border-b border-[#dadce0] flex items-center justify-between bg-[#f8fafd]">
-              <h3 className="text-sm font-semibold text-[#202124] flex items-center gap-2">
-                <Lock className="w-4 h-4 text-[#0b57d0]" />
-                <span>Confidential mode</span>
-              </h3>
-              <button
-                type="button"
-                onClick={() => setShowConfidentialModal(false)}
-                className="text-[#5f6368] hover:text-[#202124] p-1 rounded-full hover:bg-gray-200 transition"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-
-            <div className="p-5 space-y-4">
-              <p className="text-xs text-[#444746] leading-relaxed">
-                Recipients won&apos;t have the option to forward, copy, print, or download this email.
-              </p>
-
-              <div>
-                <label className="block text-xs font-semibold text-[#202124] mb-1.5">
-                  Set expiration
-                </label>
-                <select
-                  value={confidentialExpiry}
-                  onChange={(e) => setConfidentialExpiry(e.target.value)}
-                  className="w-full px-3 py-2 border border-[#dadce0] rounded-lg text-xs text-[#1f1f1f] bg-white focus:outline-none focus:border-[#0b57d0]"
-                >
-                  <option value="1 day">Expires in 1 day</option>
-                  <option value="1 week">Expires in 1 week</option>
-                  <option value="1 month">Expires in 1 month</option>
-                  <option value="3 months">Expires in 3 months</option>
-                  <option value="5 years">Expires in 5 years</option>
-                </select>
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold text-[#202124] mb-1.5">
-                  Require passcode
-                </label>
-                <div className="space-y-2">
-                  <label className="flex items-center gap-2.5 text-xs text-[#444746] cursor-pointer">
-                    <input
-                      type="radio"
-                      name="passcode"
-                      checked={confidentialPasscode === 'none'}
-                      onChange={() => setConfidentialPasscode('none')}
-                      className="text-[#0b57d0] focus:ring-0"
-                    />
-                    <span>No SMS passcode (all passcodes generated automatically)</span>
-                  </label>
-                  <label className="flex items-center gap-2.5 text-xs text-[#444746] cursor-pointer">
-                    <input
-                      type="radio"
-                      name="passcode"
-                      checked={confidentialPasscode === 'sms'}
-                      onChange={() => setConfidentialPasscode('sms')}
-                      className="text-[#0b57d0] focus:ring-0"
-                    />
-                    <span>SMS passcode (recipients receive passcode by SMS)</span>
-                  </label>
-                </div>
-              </div>
-            </div>
-
-            <div className="px-5 py-3.5 bg-[#f8fafd] border-t border-[#dadce0] flex items-center justify-between">
-              {isConfidential ? (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setIsConfidential(false);
-                    setShowConfidentialModal(false);
-                    showToast('Confidential mode disabled', 'info');
-                  }}
-                  className="text-xs text-rose-600 font-medium hover:underline"
-                >
-                  Remove confidential mode
-                </button>
-              ) : (
-                <div />
-              )}
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => setShowConfidentialModal(false)}
-                  className="px-4 py-1.5 text-xs font-medium text-[#444746] hover:bg-[#eaeef4] rounded-lg transition"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setIsConfidential(true);
-                    setShowConfidentialModal(false);
-                    showToast(`Confidential mode set (${confidentialExpiry})`, 'success');
-                  }}
-                  className="px-4 py-1.5 text-xs font-semibold text-white bg-[#0b57d0] hover:bg-[#0842a0] rounded-lg transition shadow-sm"
-                >
-                  Save
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* 5. Signature Settings Modal */}
-      {showSignatureModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-4 animate-in fade-in duration-150">
-          <div className="bg-white rounded-xl shadow-2xl border border-[#dadce0] w-full max-w-md overflow-hidden animate-in zoom-in-95 duration-150 select-none">
-            <div className="px-5 py-3.5 border-b border-[#dadce0] flex items-center justify-between bg-[#f8fafd]">
-              <h3 className="text-sm font-semibold text-[#202124] flex items-center gap-2">
-                <PenTool className="w-4 h-4 text-[#0b57d0]" />
-                <span>Manage Signature</span>
-              </h3>
-              <button
-                type="button"
-                onClick={() => setShowSignatureModal(false)}
-                className="text-[#5f6368] hover:text-[#202124] p-1 rounded-full hover:bg-gray-200 transition"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-
-            <div className="p-5 space-y-3">
-              <label className="block text-xs font-semibold text-[#444746]">
-                Your Email Signature
-              </label>
-              <textarea
-                rows={5}
-                value={customSignatureInput}
-                onChange={(e) => setCustomSignatureInput(e.target.value)}
-                placeholder={`Best regards,\n${userEmail.includes('@') ? userEmail.split('@')[0] : 'User'}\nFlutterFlirt Mail\n${userEmail.includes('@') ? userEmail.split('@')[1] : 'flutterflirt.in'}`}
-                className="w-full px-3 py-2 border border-[#dadce0] rounded-lg text-xs text-[#1f1f1f] focus:outline-none focus:border-[#0b57d0] focus:ring-1 focus:ring-[#0b57d0] font-sans resize-none"
-              />
-              <p className="text-[11px] text-[#5f6368]">
-                This signature will be appended to the bottom of all outgoing messages when you click Insert Signature.
+        {/* ═══════════════════════════════════════════════════════════
+            4. PROBLEM & SOLUTION SECTION
+        ═══════════════════════════════════════════════════════════ */}
+        <section className="w-full py-12 sm:py-20 px-4 sm:px-6 lg:px-12 bg-white">
+          <div className="max-w-7xl mx-auto">
+            <div className="text-center max-w-3xl mx-auto mb-8 sm:mb-16">
+              <h2 className="text-2xl sm:text-3xl font-bold text-[#181c20] mb-2 sm:mb-3">
+                Your Business Deserves More Than a Generic Email Address.
+              </h2>
+              <p className="text-[14.5px] sm:text-[16px] text-[#434654] leading-relaxed">
+                Free and generic webmail damages your credibility and fragments administrative governance.
               </p>
             </div>
 
-            <div className="px-5 py-3 bg-[#f8fafd] border-t border-[#dadce0] flex items-center justify-end gap-2">
-              <button
-                type="button"
-                onClick={() => setShowSignatureModal(false)}
-                className="px-4 py-1.5 text-xs font-medium text-[#444746] hover:bg-[#eaeef4] rounded-lg transition"
-              >
-                Cancel
-              </button>
-              <button
-                type="button"
-                onClick={handleSaveCustomSignature}
-                className="px-4 py-1.5 text-xs font-semibold text-white bg-[#0b57d0] hover:bg-[#0842a0] rounded-lg transition shadow-sm"
-              >
-                Save Signature
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* 6. Coming Soon Feature Modal (Calendar, People & Groups, To-Do) */}
-      {comingSoonModal?.isOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-4 animate-in fade-in duration-150">
-          <div className="bg-white rounded-2xl shadow-2xl border border-[#dadce0] w-full max-w-md overflow-hidden animate-in zoom-in-95 duration-150 select-none">
-            {/* Header with Pattern / Color Background */}
-            <div className="px-6 pt-6 pb-4 bg-gradient-to-br from-[#f8fafd] to-[#edf2fa] border-b border-[#dadce0] relative">
-              <button
-                type="button"
-                onClick={() => setComingSoonModal(null)}
-                className="absolute top-4 right-4 text-[#5f6368] hover:text-[#202124] p-1.5 rounded-full hover:bg-black/5 transition"
-              >
-                <X className="w-4 h-4" />
-              </button>
-
-              <div className="flex items-center gap-3 mb-2">
-                <div className="w-12 h-12 rounded-xl bg-[#0078d4] text-white flex items-center justify-center shadow-md">
-                  {comingSoonModal.icon === 'calendar' && <Calendar className="w-6 h-6" />}
-                  {comingSoonModal.icon === 'users' && <Users className="w-6 h-6" />}
-                  {comingSoonModal.icon === 'todo' && <CheckSquare className="w-6 h-6" />}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-5 sm:gap-8">
+              {/* Problem 1 */}
+              <div className="flex flex-col rounded-xl overflow-hidden shadow-xs bg-white border border-[#dfe3e8]/70">
+                <div className="p-4 sm:p-6 bg-[#ffdad6]/40 space-y-2">
+                  <div className="flex items-center gap-2 text-[#93000a] text-[16.5px] sm:text-[18px] font-bold">
+                    <XCircle className="w-4 h-4 sm:w-5 sm:h-5 text-[#ba1a1a]" />
+                    <span>The Generic Trap</span>
+                  </div>
+                  <p className="text-[13px] sm:text-[14px] text-[#93000a] leading-relaxed">
+                    Sending proposals from <em>@gmail.com</em> or <em>@yahoo.com</em> causes 68% of enterprise clients to hesitate and flags spam filters.
+                  </p>
                 </div>
-                <div>
-                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold tracking-wide uppercase bg-blue-100 text-[#0078d4]">
-                    🚀 Coming Soon • {comingSoonModal.phase}
-                  </span>
-                  <h3 className="text-base font-bold text-[#202124] mt-1">
-                    {comingSoonModal.title}
-                  </h3>
-                </div>
-              </div>
-              <p className="text-xs text-[#5f6368] mt-2 leading-relaxed">
-                {comingSoonModal.subtitle}
-              </p>
-            </div>
-
-            {/* Feature Highlights */}
-            <div className="p-6 space-y-3 bg-white">
-              <div className="text-[11px] font-bold text-[#5f6368] uppercase tracking-wider mb-2">
-                What to expect:
-              </div>
-              <div className="space-y-2.5">
-                {comingSoonModal.features.map((feat, idx) => (
-                  <div key={idx} className="flex items-start gap-2.5 text-xs text-[#3c4043]">
-                    <div className="w-4 h-4 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0 mt-0.5 font-bold text-[10px]">
-                      ✓
+                <div className="p-4 sm:p-6 flex-1 flex flex-col justify-between space-y-3 sm:space-y-4 bg-white">
+                  <div>
+                    <div className="flex items-center gap-2 text-[#315bdb] text-[16.5px] sm:text-[18px] font-bold mb-1.5 sm:mb-2">
+                      <CheckCircle2 className="w-4 h-4 sm:w-5 sm:h-5" />
+                      <span>Professional Identity</span>
                     </div>
-                    <span>{feat}</span>
+                    <p className="text-[13px] sm:text-[14px] text-[#434654] leading-relaxed">
+                      Give every team member an authenticated address with your custom domain name for instant enterprise authority.
+                    </p>
+                  </div>
+                  <div className="p-2.5 sm:p-3 bg-[#ebeef3] rounded-lg font-mono text-[11px] text-[#181c20]">
+                    alexander@acmecorp.com <span className="text-emerald-700 ml-1 font-bold">✓ 100% Rep</span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Problem 2 */}
+              <div className="flex flex-col rounded-xl overflow-hidden shadow-xs bg-white border border-[#dfe3e8]/70">
+                <div className="p-4 sm:p-6 bg-[#ffdad6]/40 space-y-2">
+                  <div className="flex items-center gap-2 text-[#93000a] text-[16.5px] sm:text-[18px] font-bold">
+                    <XCircle className="w-4 h-4 sm:w-5 sm:h-5 text-[#ba1a1a]" />
+                    <span>Rogue Data Silos</span>
+                  </div>
+                  <p className="text-[13px] sm:text-[14px] text-[#93000a] leading-relaxed">
+                    Decentralized inboxes mean departing staff retain business contacts, customer threads, and critical communications.
+                  </p>
+                </div>
+                <div className="p-4 sm:p-6 flex-1 flex flex-col justify-between space-y-3 sm:space-y-4 bg-white">
+                  <div>
+                    <div className="flex items-center gap-2 text-[#315bdb] text-[16.5px] sm:text-[18px] font-bold mb-1.5 sm:mb-2">
+                      <CheckCircle2 className="w-4 h-4 sm:w-5 sm:h-5" />
+                      <span>Centralized Governance</span>
+                    </div>
+                    <p className="text-[13px] sm:text-[14px] text-[#434654] leading-relaxed">
+                      Full admin sovereignty: instantly reassign mailboxes, enforce multi-factor policies, and archive audit logs from one dashboard.
+                    </p>
+                  </div>
+                  <div className="p-2.5 sm:p-3 bg-[#ebeef3] rounded-lg font-mono text-[11px] text-[#181c20]">
+                    1-Click Mailbox Reassignment
+                  </div>
+                </div>
+              </div>
+
+              {/* Problem 3 */}
+              <div className="flex flex-col rounded-xl overflow-hidden shadow-xs bg-white border border-[#dfe3e8]/70">
+                <div className="p-4 sm:p-6 bg-[#ffdad6]/40 space-y-2">
+                  <div className="flex items-center gap-2 text-[#93000a] text-[16.5px] sm:text-[18px] font-bold">
+                    <XCircle className="w-4 h-4 sm:w-5 sm:h-5 text-[#ba1a1a]" />
+                    <span>Big-Tech Lock-in</span>
+                  </div>
+                  <p className="text-[13px] sm:text-[14px] text-[#93000a] leading-relaxed">
+                    Big-tech email providers train internal AI on your correspondence and alter storage terms and prices at will.
+                  </p>
+                </div>
+                <div className="p-4 sm:p-6 flex-1 flex flex-col justify-between space-y-3 sm:space-y-4 bg-white">
+                  <div>
+                    <div className="flex items-center gap-2 text-[#315bdb] text-[16.5px] sm:text-[18px] font-bold mb-1.5 sm:mb-2">
+                      <CheckCircle2 className="w-4 h-4 sm:w-5 sm:h-5" />
+                      <span>Complete Data Control</span>
+                    </div>
+                    <p className="text-[13px] sm:text-[14px] text-[#434654] leading-relaxed">
+                      Operate on FlutterFlirt's dedicated, privacy-focused self-hosted email infrastructure with strict tenant isolation.
+                    </p>
+                  </div>
+                  <div className="p-2.5 sm:p-3 bg-[#ebeef3] rounded-lg font-mono text-[11px] text-[#181c20]">
+                    Zero Profiling • Zero AI Training
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* ═══════════════════════════════════════════════════════════
+            4. PRODUCT FEATURES SECTION (Bento Grid)
+        ═══════════════════════════════════════════════════════════ */}
+        <section id="features" className="w-full py-20 px-6 lg:px-12 bg-[#f1f4f9]">
+          <div className="max-w-7xl mx-auto">
+            <div className="text-center max-w-3xl mx-auto mb-16">
+              <h2 className="text-3xl font-bold text-[#181c20] mb-3">
+                Powerful Email. Simple Management.
+              </h2>
+              <p className="text-[16px] text-[#434654]">
+                Engineered for speed, deliverability, and straightforward administrative control.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-6">
+              {/* Bento 1: Featured 2x1 */}
+              <div className="md:col-span-2 lg:col-span-2 p-8 rounded-xl bg-white shadow-xs flex flex-col justify-between group">
+                <div>
+                  <Mail className="w-8 h-8 text-[#315bdb] mb-4" />
+                  <h3 className="text-[20px] text-[#181c20] font-semibold mb-2">Professional Webmail</h3>
+                  <p className="text-[14px] text-[#434654] leading-relaxed mb-6">
+                    Lightning-fast inbox with keyboard-first navigation, rich text formatting, nested folder hierarchies, conversation threading, drag-and-drop attachments, and unified search.
+                  </p>
+                </div>
+                <div className="p-4 bg-[#f1f4f9] rounded-lg space-y-2">
+                  <div className="flex items-center justify-between text-[11px] font-mono text-[#434654]">
+                    <span>Shortcuts: [c] Compose • [/] Search • [e] Archive</span>
+                    <span className="text-[#315bdb] font-bold">Fast v2.4</span>
+                  </div>
+                  <div className="h-2 w-3/4 bg-[#b6c4ff] rounded-full" />
+                </div>
+              </div>
+
+              {/* Bento 2: Featured 2x1 */}
+              <div className="md:col-span-1 lg:col-span-2 p-8 rounded-xl bg-white shadow-xs flex flex-col justify-between group">
+                <div>
+                  <Sliders className="w-8 h-8 text-[#315bdb] mb-4" />
+                  <h3 className="text-[20px] text-[#181c20] font-semibold mb-2">Centralized Admin Console</h3>
+                  <p className="text-[14px] text-[#434654] leading-relaxed mb-6">
+                    Manage client organizations, multiple active domains, mailboxes, routing rules, and quota allocations effortlessly from one centralized web portal.
+                  </p>
+                </div>
+                <div className="flex items-center gap-3 text-[11px] text-[#434654] bg-[#f1f4f9] p-3 rounded-lg">
+                  <span className="w-2 h-2 rounded-full bg-emerald-500" />
+                  <span>All 4 Organization Nodes Synced in Real Time</span>
+                </div>
+              </div>
+
+              {/* Bento 3: Authentication */}
+              <div className="p-6 rounded-xl bg-white shadow-xs flex flex-col justify-between">
+                <div className="space-y-3">
+                  <ShieldCheck className="w-6 h-6 text-[#315bdb]" />
+                  <h4 className="text-[16px] text-[#181c20] font-semibold">Email Authentication</h4>
+                  <p className="text-[12.5px] text-[#434654] leading-relaxed">
+                    Guided SPF, DKIM (2048-bit RSA keys), and strict DMARC policy validation with instant DNS record checks.
+                  </p>
+                </div>
+                <span className="mt-4 font-mono text-[11px] text-emerald-800 bg-emerald-100 px-2 py-0.5 rounded w-max">
+                  2048-bit RSA
+                </span>
+              </div>
+
+              {/* Bento 4: Spam Protection */}
+              <div className="p-6 rounded-xl bg-white shadow-xs flex flex-col justify-between">
+                <div className="space-y-3">
+                  <Shield className="w-6 h-6 text-[#315bdb]" />
+                  <h4 className="text-[16px] text-[#181c20] font-semibold">Spam Protection</h4>
+                  <p className="text-[12.5px] text-[#434654] leading-relaxed">
+                    Intelligent, low-latency spam & malware filtering powered by enterprise Rspamd algorithms with Bayesian scoring.
+                  </p>
+                </div>
+                <span className="mt-4 font-mono text-[11px] text-[#315bdb] bg-[#dce1ff] px-2 py-0.5 rounded w-max">
+                  Rspamd ML Engine
+                </span>
+              </div>
+
+              {/* Bento 5: Multi-Tenant */}
+              <div className="p-6 rounded-xl bg-white shadow-xs flex flex-col justify-between">
+                <div className="space-y-3">
+                  <Building2 className="w-6 h-6 text-[#315bdb]" />
+                  <h4 className="text-[16px] text-[#181c20] font-semibold">Multi-Tenant Scoping</h4>
+                  <p className="text-[12.5px] text-[#434654] leading-relaxed">
+                    Perfect for digital agencies and parent companies—scope administrative permissions across unlimited client domains.
+                  </p>
+                </div>
+                <span className="mt-4 font-mono text-[11px] text-[#515e80] bg-[#cad6ff] px-2 py-0.5 rounded w-max">
+                  Unlimited Tenancy
+                </span>
+              </div>
+
+              {/* Bento 6: Domain Management */}
+              <div className="p-6 rounded-xl bg-white shadow-xs flex flex-col justify-between">
+                <div className="space-y-3">
+                  <Globe className="w-6 h-6 text-[#315bdb]" />
+                  <h4 className="text-[16px] text-[#181c20] font-semibold">Domain Management</h4>
+                  <p className="text-[12.5px] text-[#434654] leading-relaxed">
+                    Step-by-step DNS record generator with one-click TXT, MX, and CNAME record verification against your registrar.
+                  </p>
+                </div>
+                <span className="mt-4 font-mono text-[11px] text-[#9b0052] bg-[#ffd9e2] px-2 py-0.5 rounded w-max">
+                  1-Click Check
+                </span>
+              </div>
+
+              {/* Bento 7: Protocols */}
+              <div className="md:col-span-1 lg:col-span-2 p-6 rounded-xl bg-white shadow-xs flex flex-col justify-between">
+                <div className="space-y-3">
+                  <RefreshCw className="w-6 h-6 text-[#315bdb]" />
+                  <h4 className="text-[16px] text-[#181c20] font-semibold">Standard Email Protocols (IMAP / SMTP)</h4>
+                  <p className="text-[14px] text-[#434654] leading-relaxed">
+                    Native support for standard IMAP and secure SMTP connections for Apple Mail, Outlook, Thunderbird, and any iOS or Android client.
+                  </p>
+                </div>
+                <div className="mt-4 flex items-center gap-2 font-mono text-[11px] text-[#434654]">
+                  <span>IMAP: 993 (SSL)</span> • <span>SMTP: 587 (STARTTLS)</span>
+                </div>
+              </div>
+
+              {/* Bento 8: Monitoring */}
+              <div className="md:col-span-1 lg:col-span-2 p-6 rounded-xl bg-white shadow-xs flex flex-col justify-between">
+                <div className="space-y-3">
+                  <TrendingUp className="w-6 h-6 text-[#315bdb]" />
+                  <h4 className="text-[16px] text-[#181c20] font-semibold">Real-Time Email Monitoring</h4>
+                  <p className="text-[14px] text-[#434654] leading-relaxed">
+                    Real-time domain authentication status reports, bounce-rate telemetries, and sending reputation insights with actionable DNS diagnostics.
+                  </p>
+                </div>
+                <div className="mt-4 flex items-center justify-between text-[11px] font-mono text-emerald-800 bg-emerald-50 p-2.5 rounded-lg">
+                  <span>Reputation Score: 99.8% Perfect</span>
+                  <span>Bounce Rate: 0.02%</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* ═══════════════════════════════════════════════════════════
+            6. HOW IT WORKS (4-Step Horizontal Flow)
+        ═══════════════════════════════════════════════════════════ */}
+        <section className="w-full py-20 px-6 lg:px-12 bg-[#f1f4f9]">
+          <div className="max-w-7xl mx-auto">
+            <div className="text-center max-w-3xl mx-auto mb-16">
+              <h2 className="text-3xl font-bold text-[#181c20] mb-3">
+                Get Your Business Email Up and Running.
+              </h2>
+              <p className="text-[16px] text-[#434654]">
+                Deploy professional email for your company in less than 10 minutes.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+              {[
+                {
+                  step: '01',
+                  title: 'Connect Your Domain',
+                  desc: 'Enter your existing domain or subdomain in the FlutterFlirt Mail admin console. No domain transfer required.',
+                },
+                {
+                  step: '02',
+                  title: 'Configure Your Email',
+                  desc: 'Copy our pre-generated MX, SPF, and DKIM DNS records to Cloudflare, GoDaddy, Namecheap, or your registrar.',
+                },
+                {
+                  step: '03',
+                  title: 'Create Business Mailboxes',
+                  desc: 'Add employee inboxes, assign storage quotas, configure aliases, and set up team forwarding groups instantly.',
+                },
+                {
+                  step: '04',
+                  title: 'Start Sending & Receiving',
+                  desc: 'Log into the high-speed webmail interface or connect Apple Mail, Outlook, and mobile apps via secure IMAP/SMTP.',
+                },
+              ].map((card) => (
+                <div
+                  key={card.step}
+                  className="flex flex-col bg-white p-6 rounded-xl shadow-xs group hover:shadow-md transition-shadow"
+                >
+                  <div className="w-10 h-10 rounded-full bg-[#315bdb] text-white flex items-center justify-center font-mono text-[14px] font-bold mb-4">
+                    {card.step}
+                  </div>
+                  <h3 className="text-[18px] text-[#181c20] font-semibold mb-2">{card.title}</h3>
+                  <p className="text-[14px] text-[#434654] leading-relaxed">{card.desc}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* ═══════════════════════════════════════════════════════════
+            7. SECURITY & INFRASTRUCTURE (Deep Navy Contrast Zone #0D1B3A)
+        ═══════════════════════════════════════════════════════════ */}
+        <section id="security" className="w-full py-24 px-6 lg:px-12 bg-[#0D1B3A] text-white">
+          <div className="max-w-7xl mx-auto">
+            <div className="text-center max-w-3xl mx-auto mb-16">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#162B5E] text-[#dae2ff] font-mono text-[11px] mb-4">
+                SECURITY • COMPLIANCE • SOVEREIGNTY
+              </div>
+              <h2 className="text-3xl sm:text-4xl font-bold text-white mb-4">
+                Your Business Email Infrastructure, Built with Security in Mind.
+              </h2>
+              <p className="text-[16px] text-slate-300 max-w-2xl mx-auto">
+                FlutterFlirt Mail combines professional email hosting, domain authentication, and centralized administration in an infrastructure designed for business communication.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center mb-16">
+              {/* Technical Schematic Illustration */}
+              <div className="lg:col-span-6 p-6 rounded-xl bg-[#11224D] shadow-xl border border-[#1F3A75]">
+                <div className="flex items-center justify-between pb-4 border-b border-[#1F3A75]">
+                  <span className="font-mono text-[11px] text-slate-400">ISOLATED MAIL CLUSTER #04</span>
+                  <span className="flex items-center gap-1.5 font-mono text-[11px] text-emerald-400">
+                    <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" /> NODES ACTIVE
+                  </span>
+                </div>
+
+                <div className="py-6 space-y-4 font-mono text-[12px]">
+                  {/* Node Inbound */}
+                  <div className="p-3 bg-[#162B5E] rounded-lg flex items-center justify-between border border-[#1F3A75]">
+                    <div className="flex items-center gap-3">
+                      <Shield className="w-5 h-5 text-[#dae2ff]" />
+                      <div>
+                        <div className="text-white font-bold">Ingress TLS 1.3 Proxy</div>
+                        <div className="text-slate-400 text-[11px]">Strict Cipher Suites • Zero Fallback</div>
+                      </div>
+                    </div>
+                    <span className="text-emerald-400 font-bold">PORT 25 / 587</span>
+                  </div>
+
+                  <div className="flex justify-center text-slate-500">
+                    <ArrowRight className="w-4 h-4 rotate-90" />
+                  </div>
+
+                  {/* Node Processing */}
+                  <div className="p-3 bg-[#162B5E] rounded-lg flex items-center justify-between border border-[#1F3A75]">
+                    <div className="flex items-center gap-3">
+                      <Zap className="w-5 h-5 text-[#ffd9e2]" />
+                      <div>
+                        <div className="text-white font-bold">Rspamd Machine Learning Engine</div>
+                        <div className="text-slate-400 text-[11px]">DKIM / SPF / DMARC Verification + Antivirus</div>
+                      </div>
+                    </div>
+                    <span className="text-emerald-400 font-bold">0.04ms LATENCY</span>
+                  </div>
+
+                  <div className="flex justify-center text-slate-500">
+                    <ArrowRight className="w-4 h-4 rotate-90" />
+                  </div>
+
+                  {/* Node Sovereign Storage */}
+                  <div className="p-3 bg-[#162B5E] rounded-lg flex items-center justify-between border border-[#1F3A75]">
+                    <div className="flex items-center gap-3">
+                      <Database className="w-5 h-5 text-[#dce1ff]" />
+                      <div>
+                        <div className="text-white font-bold">Isolated Tenant Maildir Storage</div>
+                        <div className="text-slate-400 text-[11px]">Argon2id Hashed Credential Store • NVMe RAID</div>
+                      </div>
+                    </div>
+                    <span className="text-emerald-400 font-bold">ENCRYPTED AT REST</span>
+                  </div>
+                </div>
+              </div>
+
+              {/* 7 Security Pillars */}
+              <div className="lg:col-span-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                {[
+                  {
+                    icon: Lock,
+                    title: 'TLS 1.3 In-Transit',
+                    desc: 'Strict forward secrecy across all inbound and outbound email channels.',
+                  },
+                  {
+                    icon: ShieldCheck,
+                    title: 'Strict SPF, DKIM & DMARC',
+                    desc: 'Rigorous cryptographic spoofing rejection protects your brand identity.',
+                  },
+                  {
+                    icon: KeyRound,
+                    title: 'Argon2id Hashing',
+                    desc: 'Modern memory-hard password encryption protecting user authentication.',
+                  },
+                  {
+                    icon: Layers,
+                    title: 'Tenant Isolation',
+                    desc: 'Logical segregation prevents cross-account exposure or access leakage.',
+                  },
+                  {
+                    icon: Activity,
+                    title: 'Rspamd ML Filter',
+                    desc: 'Continuous heuristics block phishing, zero-day malware, and bulk junk.',
+                  },
+                  {
+                    icon: Terminal,
+                    title: 'Audit Logging',
+                    desc: 'Tamper-evident logs of administrative actions for corporate compliance.',
+                  },
+                ].map((pillar) => (
+                  <div key={pillar.title} className="p-4 rounded-lg bg-[#11224D] border border-[#1F3A75]">
+                    <div className="flex items-center gap-2 text-[#dae2ff] mb-1.5">
+                      <pillar.icon className="w-4 h-4 text-[#315bdb]" />
+                      <h4 className="text-[14.5px] text-white font-bold">{pillar.title}</h4>
+                    </div>
+                    <p className="text-[12px] text-slate-300">{pillar.desc}</p>
                   </div>
                 ))}
-              </div>
-            </div>
 
-            {/* Modal Footer */}
-            <div className="px-6 py-4 bg-[#f8fafd] border-t border-[#dadce0] flex items-center justify-between">
-              <span className="text-[11px] text-[#70757a]">
-                FlutterFlirt Mail Roadmap
-              </span>
-              <button
-                type="button"
-                onClick={() => {
-                  setComingSoonModal(null);
-                  showToast('Thanks for your interest! We will notify you when this feature launches.', 'success');
-                }}
-                className="px-5 py-2 text-xs font-semibold text-white bg-[#0078d4] hover:bg-[#106ebe] rounded-lg transition shadow-sm active:scale-95"
-              >
-                Got it
-              </button>
+                {/* Pillar 7 Full Span */}
+                <div className="p-4 rounded-lg bg-[#11224D] border border-[#1F3A75] sm:col-span-2">
+                  <div className="flex items-center gap-2 text-[#dae2ff] mb-1.5">
+                    <Server className="w-4 h-4 text-[#315bdb]" />
+                    <h4 className="text-[14.5px] text-white font-bold">Sovereign Self-Hosted Architecture</h4>
+                  </div>
+                  <p className="text-[12px] text-slate-300">
+                    Your mail data stays strictly on our dedicated nodes—never mined, scanned for advertising, or leveraged to train third-party AI models.
+                  </p>
+                </div>
+              </div>
             </div>
           </div>
-        </div>
-      )}
+        </section>
 
-      {/* 8. Modern Professional To-Do & Tasks Modal Dialog */}
-      {isTaskPanelOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-3 sm:p-6 animate-in fade-in duration-150">
-          <div
-            className="fixed inset-0"
-            onClick={() => {
-              handleCancelEdit();
-              setIsTaskPanelOpen(false);
-            }}
-          />
-          <div className="relative z-10 bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-3xl max-h-[90vh] flex flex-col overflow-hidden animate-in zoom-in-95 duration-150">
-            {/* Top Header */}
-            <div className="px-6 py-4 bg-[#0078d4] text-white flex items-center justify-between shadow-sm">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center backdrop-blur-xs border border-white/20 shadow-xs">
-                  <CheckSquare className="w-5 h-5 text-white" />
-                </div>
-                <div>
-                  <h3 className="text-base font-bold tracking-tight">Tasks & To-Do</h3>
-                  <p className="text-xs text-white/80">
-                    {tasks.filter((t) => !t.completed).length} pending • {tasks.filter((t) => t.completed).length} completed
-                  </p>
-                </div>
-              </div>
-
-              <div className="flex items-center gap-2">
-                {/* Search Bar in Header */}
-                <div className="relative hidden sm:block">
-                  <Search className="w-3.5 h-3.5 text-white/70 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-                  <input
-                    type="text"
-                    placeholder="Search tasks..."
-                    value={taskSearchQuery}
-                    onChange={(e) => setTaskSearchQuery(e.target.value)}
-                    className="w-44 bg-white/15 hover:bg-white/20 focus:bg-white focus:text-[#1e293b] focus:placeholder-slate-400 text-white placeholder-white/70 text-xs rounded-lg pl-8 pr-3 py-1.5 transition outline-hidden border border-white/20"
-                  />
-                  {taskSearchQuery && (
-                    <button
-                      type="button"
-                      onClick={() => setTaskSearchQuery('')}
-                      className="absolute right-2 top-1/2 -translate-y-1/2 text-white/80 hover:text-white"
-                    >
-                      <X className="w-3 h-3" />
-                    </button>
-                  )}
-                </div>
-
-                <button
-                  type="button"
-                  onClick={() => fetchTasksFromDb()}
-                  title="Refresh tasks from database"
-                  className="p-2 rounded-lg text-white/80 hover:text-white hover:bg-white/10 transition active:scale-95"
-                >
-                  <RefreshCw className={`w-4 h-4 ${isTasksLoading ? 'animate-spin' : ''}`} />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    handleCancelEdit();
-                    setIsTaskPanelOpen(false);
-                  }}
-                  title="Close"
-                  className="p-2 rounded-lg text-white/80 hover:text-white hover:bg-white/10 transition"
-                >
-                  <X className="w-5 h-5" />
-                </button>
-              </div>
+        {/* ═══════════════════════════════════════════════════════════
+            8. USE CASES SECTION
+        ═══════════════════════════════════════════════════════════ */}
+        <section className="w-full py-20 px-6 lg:px-12 bg-white">
+          <div className="max-w-7xl mx-auto">
+            <div className="text-center max-w-3xl mx-auto mb-16">
+              <h2 className="text-3xl font-bold text-[#181c20] mb-3">
+                Built for Businesses of Every Size.
+              </h2>
+              <p className="text-[16px] text-[#434654]">
+                From early-stage ventures to scaling agencies and established corporate IT departments.
+              </p>
             </div>
 
-            {/* Progress Bar */}
-            {tasks.length > 0 && (
-              <div className="bg-slate-100 h-1.5 w-full overflow-hidden">
-                <div
-                  className="bg-emerald-500 h-full transition-all duration-300 ease-out"
-                  style={{
-                    width: `${Math.round((tasks.filter((t) => t.completed).length / tasks.length) * 100)}%`,
-                  }}
-                />
-              </div>
-            )}
-
-            {/* Filter Tabs & Quick Views */}
-            <div className="px-6 py-2.5 bg-slate-50 border-b border-slate-200 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
               {[
-                { id: 'all', label: 'All Tasks', icon: null, count: tasks.length },
-                { id: 'today', label: 'Today', icon: <Clock className="w-3.5 h-3.5" />, count: tasks.filter((t) => t.dueDate === 'Today' && !t.completed).length },
-                { id: 'important', label: 'Important', icon: <Star className="w-3.5 h-3.5 text-amber-500 fill-amber-400" />, count: tasks.filter((t) => t.important && !t.completed).length },
-                { id: 'high', label: 'High Priority', icon: <span className="w-2 h-2 rounded-full bg-red-500 shrink-0" />, count: tasks.filter((t) => t.priority === 'high' && !t.completed).length },
-                { id: 'email', label: 'From Email', icon: <Mail className="w-3.5 h-3.5 text-[#0078d4]" />, count: tasks.filter((t) => t.sourceEmailSubject && !t.completed).length },
-                { id: 'completed', label: 'Completed', icon: <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />, count: tasks.filter((t) => t.completed).length },
-              ].map((tab) => (
-                <button
-                  key={tab.id}
-                  type="button"
-                  onClick={() => setTaskFilter(tab.id as any)}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-medium transition flex items-center gap-1.5 shrink-0 ${
-                    taskFilter === tab.id
-                      ? 'bg-[#0078d4] text-white shadow-xs font-semibold'
-                      : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/60'
-                  }`}
+                {
+                  icon: Store,
+                  title: 'Small & Medium Businesses',
+                  desc: 'Gain instant professional credibility with authenticated custom domains without maintaining physical servers or hiring complex IT teams.',
+                  tag: 'Instant Brand Credibility',
+                },
+                {
+                  icon: Rocket,
+                  title: 'High-Growth Startups',
+                  desc: 'Scale seamlessly from two co-founders to hundreds of teammates with flexible mailbox provisioning and predictable, transparent fixed pricing.',
+                  tag: 'Fast Team Onboarding',
+                },
+                {
+                  icon: Shield,
+                  title: 'Corporate IT Teams',
+                  desc: 'Maintain granular mailbox quotas, exportable audit trails, and strict authentication policies required for corporate compliance and governance.',
+                  tag: 'Enterprise Compliance',
+                },
+                {
+                  icon: Share2,
+                  title: 'Digital Agencies',
+                  desc: 'Seamlessly manage dozens of client domains and customer mailboxes from a unified multi-tenant administrative dashboard.',
+                  tag: 'Multi-Domain Tenancy',
+                },
+              ].map((item) => (
+                <div
+                  key={item.title}
+                  className="p-6 rounded-xl bg-white shadow-xs border border-[#dfe3e8]/70 hover:shadow-lg transition-all group flex flex-col justify-between"
                 >
-                  {tab.icon && (
-                    <span className={taskFilter === tab.id ? '[&_svg]:text-white [&_svg]:fill-white' : ''}>
-                      {tab.icon}
-                    </span>
-                  )}
-                  <span>{tab.label}</span>
-                  {tab.count > 0 && (
-                    <span
-                      className={`text-[10px] px-1.5 py-0.2 rounded-full font-bold ${
-                        taskFilter === tab.id
-                          ? 'bg-white/25 text-white'
-                          : 'bg-slate-200 text-slate-700'
-                      }`}
-                    >
-                      {tab.count}
-                    </span>
-                  )}
-                </button>
-              ))}
-            </div>
-
-            {/* Add Task Card Form (Zero Ugly Double Borders!) */}
-            <div className="p-5 bg-white border-b border-slate-200 shadow-xs">
-              <form onSubmit={handleAddTask} className="border border-slate-200 focus-within:border-[#0078d4] focus-within:ring-2 focus-within:ring-[#0078d4]/15 rounded-xl bg-slate-50/50 p-3 transition">
-                <div className="flex items-center gap-2.5">
-                  <div className="w-5 h-5 rounded-full border-2 border-slate-300 flex items-center justify-center shrink-0">
-                    <Plus className="w-3 h-3 text-slate-400" />
-                  </div>
-                  <input
-                    type="text"
-                    placeholder="Add a task, e.g. 'Review quarterly sales deck'..."
-                    value={newTaskTitle}
-                    onChange={(e) => setNewTaskTitle(e.target.value)}
-                    style={{ border: 'none', outline: 'none', boxShadow: 'none' }}
-                    className="w-full bg-transparent border-0 outline-hidden ring-0 text-xs sm:text-sm text-slate-800 placeholder-slate-400 focus:outline-hidden focus:ring-0 p-0"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setNewTaskImportant(!newTaskImportant)}
-                    title={newTaskImportant ? 'Important (Flagged)' : 'Mark as Important'}
-                    className={`p-1.5 rounded-lg transition shrink-0 ${
-                      newTaskImportant ? 'text-amber-500 bg-amber-50' : 'text-slate-400 hover:text-slate-600 hover:bg-slate-100'
-                    }`}
-                  >
-                    <Star className={`w-4 h-4 ${newTaskImportant ? 'fill-amber-400' : ''}`} />
-                  </button>
-                  <button
-                    type="submit"
-                    disabled={!newTaskTitle.trim()}
-                    className="px-4 py-1.5 bg-[#0078d4] hover:bg-[#106ebe] disabled:bg-slate-200 disabled:text-slate-400 text-white text-xs font-semibold rounded-lg transition active:scale-95 shadow-xs shrink-0"
-                  >
-                    Add Task
-                  </button>
-                </div>
-
-                {/* Inline Chips (Due Date & Priority) */}
-                <div className="flex items-center justify-between gap-2 mt-3 pt-2.5 border-t border-slate-200/60 flex-wrap">
-                  <div className="flex items-center gap-2 flex-wrap">
-                    {/* Due Date Chips */}
-                    <div className="flex items-center gap-1 text-[11px] text-slate-500">
-                      <Clock className="w-3 h-3 text-slate-400" />
-                      <span>Due:</span>
-                      <button
-                        type="button"
-                        onClick={() => setNewTaskDueDate(newTaskDueDate === 'today' ? 'none' : 'today')}
-                        className={`px-2 py-0.5 rounded-md text-[11px] font-medium transition ${
-                          newTaskDueDate === 'today'
-                            ? 'bg-blue-100 text-[#0078d4] font-semibold border border-blue-200'
-                            : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-100'
-                        }`}
-                      >
-                        Today
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setNewTaskDueDate(newTaskDueDate === 'tomorrow' ? 'none' : 'tomorrow')}
-                        className={`px-2 py-0.5 rounded-md text-[11px] font-medium transition ${
-                          newTaskDueDate === 'tomorrow'
-                            ? 'bg-blue-100 text-[#0078d4] font-semibold border border-blue-200'
-                            : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-100'
-                        }`}
-                      >
-                        Tomorrow
-                      </button>
+                  <div className="space-y-4">
+                    <div className="w-12 h-12 rounded-lg bg-[#cad6ff]/50 flex items-center justify-center text-[#315bdb] group-hover:bg-[#315bdb] group-hover:text-white transition-colors">
+                      <item.icon className="w-6 h-6" />
                     </div>
-
-                    {/* Priority Selector */}
-                    <div className="flex items-center gap-1.5 text-[11px] text-slate-500 ml-1 sm:ml-3">
-                      <Tag className="w-3 h-3 text-slate-400" />
-                      <span>Priority:</span>
-                      {(['low', 'medium', 'high'] as const).map((p) => {
-                        const isSelected = newTaskPriority === p;
-                        return (
-                          <button
-                            key={p}
-                            type="button"
-                            onClick={() => setNewTaskPriority(p)}
-                            className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-semibold transition ${
-                              isSelected
-                                ? p === 'high'
-                                  ? 'bg-red-50 text-red-700 border border-red-300 shadow-xs'
-                                  : p === 'medium'
-                                  ? 'bg-amber-50 text-amber-800 border border-amber-300 shadow-xs'
-                                  : 'bg-slate-100 text-slate-800 border border-slate-300 shadow-xs'
-                                : 'bg-white border border-slate-200 text-slate-500 hover:bg-slate-50'
-                            }`}
-                          >
-                            <span
-                              className={`w-1.5 h-1.5 rounded-full ${
-                                p === 'high'
-                                  ? 'bg-red-500'
-                                  : p === 'medium'
-                                  ? 'bg-amber-500'
-                                  : 'bg-slate-400'
-                              }`}
-                            />
-                            {p === 'high' ? 'High' : p === 'medium' ? 'Medium' : 'Low'}
-                          </button>
-                        );
-                      })}
-                    </div>
+                    <h3 className="text-[18px] text-[#181c20] font-semibold">{item.title}</h3>
+                    <p className="text-[13.5px] text-[#434654] leading-relaxed">{item.desc}</p>
                   </div>
-
-                  <span className="text-[10px] text-slate-400 hidden sm:inline">
-                    Press <kbd className="px-1 py-0.5 bg-slate-200 text-slate-600 rounded text-[9px] font-sans">Enter ↵</kbd> to add
+                  <span className="mt-6 pt-4 font-mono text-[11px] text-[#315bdb] font-bold border-t border-slate-100">
+                    {item.tag}
                   </span>
                 </div>
-              </form>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* ═══════════════════════════════════════════════════════════
+            9. PRICING SECTION
+        ═══════════════════════════════════════════════════════════ */}
+        <section id="pricing" className="w-full py-24 px-6 lg:px-12 bg-[#f1f4f9]">
+          <div className="max-w-5xl mx-auto">
+            <div className="text-center max-w-2xl mx-auto mb-12">
+              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#ebeef3] text-[#315bdb] font-mono text-[11px] mb-3 font-semibold">
+                SIMPLE PRICING
+              </div>
+              <h2 className="text-3xl sm:text-4xl font-bold text-[#181c20] mb-3 tracking-tight">
+                Simple, Transparent Business Email Plans.
+              </h2>
+              <p className="text-[16px] text-[#434654] mb-6 leading-relaxed">
+                Start with our Basic Plan or request a custom setup tailored to your organization. Zero hidden fees.
+              </p>
+
+              {/* Billing Toggle */}
+              <div className="inline-flex items-center gap-2 p-1.5 bg-[#ebeef3] rounded-xl shadow-xs border border-[#dfe3e8]/70">
+                <button
+                  onClick={() => setBillingCycle('monthly')}
+                  className={`px-4 py-2 rounded-lg text-[13px] font-semibold transition-all cursor-pointer ${!isAnnual ? 'bg-white text-[#181c20] shadow-xs' : 'text-[#434654] hover:text-[#181c20]'
+                    }`}
+                >
+                  Monthly Billing
+                </button>
+                <button
+                  onClick={() => setBillingCycle('annual')}
+                  className={`px-4 py-2 rounded-lg text-[13px] font-semibold transition-all flex items-center gap-1.5 cursor-pointer ${isAnnual ? 'bg-white text-[#181c20] shadow-xs' : 'text-[#434654] hover:text-[#181c20]'
+                    }`}
+                >
+                  <span>Yearly Billing</span>
+                  <span className="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-mono text-[10px] font-bold">
+                    Save 16%
+                  </span>
+                </button>
+              </div>
             </div>
 
-            {/* Task Items List Area */}
-            <div className="flex-1 overflow-y-auto p-5 space-y-2.5 max-h-[46vh] bg-[#fafbfc]">
-              {isTasksLoading && tasks.length === 0 ? (
-                <div className="py-8 space-y-2.5">
-                  {[1, 2, 3].map((i) => (
-                    <div key={i} className="animate-pulse flex items-center gap-3 p-3.5 bg-white rounded-xl border border-slate-200">
-                      <div className="w-5 h-5 bg-slate-200 rounded-full"></div>
-                      <div className="flex-1 space-y-1.5">
-                        <div className="h-3.5 bg-slate-200 rounded w-2/3"></div>
-                        <div className="h-2.5 bg-slate-100 rounded w-1/4"></div>
-                      </div>
-                    </div>
-                  ))}
+            {/* 2 Distinct Pricing Cards: Basic & Custom */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-4xl mx-auto items-stretch">
+              {/* Basic Plan */}
+              <div className="p-8 rounded-2xl bg-white shadow-xl flex flex-col justify-between relative ring-2 ring-[#315bdb] hover:shadow-2xl transition-all">
+                <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 px-4 py-1 bg-[#315bdb] text-white rounded-full font-mono text-[11px] font-bold shadow-md tracking-wider whitespace-nowrap">
+                  {isAnnual ? 'BEST VALUE • SAVE ₹189' : 'MOST POPULAR'}
                 </div>
-              ) : filteredTasks.length === 0 ? (
-                <div className="py-14 text-center text-slate-400">
-                  <div className="w-12 h-12 rounded-2xl bg-blue-50 text-[#0078d4] flex items-center justify-center mx-auto mb-3 border border-blue-100 shadow-xs">
-                    <CheckSquare className="w-6 h-6" />
+                <div className="space-y-6">
+                  <div>
+                    <span className="font-mono text-[11px] text-[#315bdb] uppercase tracking-wider font-semibold">
+                      Basic Plan
+                    </span>
+                    <h3 className="text-[22px] text-[#181c20] font-bold mt-1">Foundational Email</h3>
+                    <p className="text-[14px] text-[#434654] mt-2 leading-relaxed">
+                      Ideal for small teams and solo founders seeking professional domain email.
+                    </p>
                   </div>
-                  <p className="text-sm font-bold text-slate-800">
-                    {taskSearchQuery ? 'No tasks match your search' : 'No tasks in this view'}
-                  </p>
-                  <p className="text-xs text-slate-500 mt-1 max-w-xs mx-auto leading-relaxed">
-                    {taskFilter === 'completed'
-                      ? 'No completed tasks yet. Finish a task above to see it here.'
-                      : 'Add your first task above, or convert any email directly into a task.'}
-                  </p>
-                </div>
-              ) : (
-                <>
-                  {/* Active Tasks List */}
-                  {filteredTasks
-                    .filter((t) => (taskFilter === 'completed' ? true : !t.completed))
-                    .map((task) => (
-                      <div
-                        key={task.id}
-                        className={`group flex items-start gap-3 p-3.5 rounded-xl border transition-all duration-150 ${
-                          task.completed
-                            ? 'bg-slate-50 border-slate-200 opacity-60'
-                            : task.priority === 'high' || task.important
-                            ? 'bg-white border-l-4 border-l-red-500 border-slate-200 shadow-xs hover:shadow-md hover:border-slate-300'
-                            : task.priority === 'medium'
-                            ? 'bg-white border-l-4 border-l-amber-400 border-slate-200 shadow-xs hover:shadow-md hover:border-slate-300'
-                            : 'bg-white border-slate-200 shadow-xs hover:shadow-md hover:border-slate-300'
-                        }`}
-                      >
-                        {/* Checkbox */}
-                        <button
-                          type="button"
-                          onClick={() => handleToggleTaskComplete(task.id)}
-                          className={`w-5 h-5 rounded-full border-2 mt-0.5 flex items-center justify-center transition-all shrink-0 ${
-                            task.completed
-                              ? 'bg-emerald-500 border-emerald-500 text-white shadow-xs'
-                              : 'border-slate-300 hover:border-[#0078d4] hover:bg-blue-50'
-                          }`}
-                        >
-                          {task.completed && <Check className="w-3 h-3 stroke-[3]" />}
-                        </button>
-
-                        {/* Task Content / Inline Edit Form */}
-                        <div className="flex-1 min-w-0">
-                          {editingTaskId === task.id ? (
-                            <form
-                              onSubmit={(e) => {
-                                e.preventDefault();
-                                handleSaveEdit(task.id);
-                              }}
-                              className="space-y-2 w-full"
-                            >
-                              <input
-                                type="text"
-                                value={editingTaskTitle}
-                                onChange={(e) => setEditingTaskTitle(e.target.value)}
-                                autoFocus
-                                className="w-full bg-white border border-[#0078d4] rounded-lg px-3 py-1.5 text-xs text-slate-800 focus:outline-hidden shadow-xs"
-                              />
-                              <div className="flex items-center gap-2">
-                                <span className="text-[10px] text-slate-500 font-medium">Priority:</span>
-                                {(['low', 'medium', 'high'] as const).map((p) => {
-                                  const isSelected = editingTaskPriority === p;
-                                  return (
-                                    <button
-                                      key={p}
-                                      type="button"
-                                      onClick={() => setEditingTaskPriority(p)}
-                                      className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-semibold transition ${
-                                        isSelected
-                                          ? p === 'high'
-                                            ? 'bg-red-50 text-red-700 border border-red-300'
-                                            : p === 'medium'
-                                            ? 'bg-amber-50 text-amber-800 border border-amber-300'
-                                            : 'bg-slate-100 text-slate-800 border border-slate-300'
-                                          : 'bg-white border border-slate-200 text-slate-500 hover:bg-slate-50'
-                                      }`}
-                                    >
-                                      <span
-                                        className={`w-1.5 h-1.5 rounded-full ${
-                                          p === 'high'
-                                            ? 'bg-red-500'
-                                            : p === 'medium'
-                                            ? 'bg-amber-500'
-                                            : 'bg-slate-400'
-                                        }`}
-                                      />
-                                      {p === 'high' ? 'High' : p === 'medium' ? 'Medium' : 'Low'}
-                                    </button>
-                                  );
-                                })}
-                                <div className="ml-auto flex items-center gap-1.5">
-                                  <button
-                                    type="submit"
-                                    className="px-3 py-1 bg-[#0078d4] text-white text-xs font-semibold rounded-md hover:bg-[#106ebe] transition"
-                                  >
-                                    Save
-                                  </button>
-                                  <button
-                                    type="button"
-                                    onClick={handleCancelEdit}
-                                    className="px-3 py-1 bg-slate-100 text-slate-600 text-xs font-medium rounded-md hover:bg-slate-200 transition"
-                                  >
-                                    Cancel
-                                  </button>
-                                </div>
-                              </div>
-                            </form>
-                          ) : (
-                            <>
-                              <p
-                                className={`text-xs sm:text-sm leading-relaxed break-words ${
-                                  task.completed
-                                    ? 'line-through text-slate-400 font-normal'
-                                    : 'text-slate-800 font-medium'
-                                }`}
-                              >
-                                {task.title}
-                              </p>
-
-                              {/* Badges Row */}
-                              <div className="flex items-center gap-1.5 mt-2 flex-wrap">
-                                {task.dueDate && (
-                                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-medium bg-blue-50 text-[#0078d4] border border-blue-200/50">
-                                    <Clock className="w-2.5 h-2.5" />
-                                    {task.dueDate}
-                                  </span>
-                                )}
-
-                                {task.priority && (
-                                  <span
-                                    className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-[10px] font-semibold ${
-                                      task.priority === 'high'
-                                        ? 'bg-red-50 text-red-700 border border-red-200'
-                                        : task.priority === 'medium'
-                                        ? 'bg-amber-50 text-amber-800 border border-amber-200'
-                                        : 'bg-slate-100 text-slate-700 border border-slate-200'
-                                    }`}
-                                  >
-                                    <span
-                                      className={`w-1.5 h-1.5 rounded-full ${
-                                        task.priority === 'high'
-                                          ? 'bg-red-500'
-                                          : task.priority === 'medium'
-                                          ? 'bg-amber-500'
-                                          : 'bg-slate-400'
-                                      }`}
-                                    />
-                                    {task.priority === 'high' ? 'High' : task.priority === 'medium' ? 'Medium' : 'Low'}
-                                  </span>
-                                )}
-
-                                {task.sourceEmailSubject && (
-                                  <span
-                                    className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-medium bg-slate-100 text-slate-700 border border-slate-200 max-w-[280px] truncate"
-                                    title={`Linked to email: ${task.sourceEmailSubject}`}
-                                  >
-                                    <Mail className="w-2.5 h-2.5 shrink-0 text-[#0078d4]" />
-                                    <span className="truncate">{task.sourceEmailSubject}</span>
-                                  </span>
-                                )}
-                              </div>
-                            </>
-                          )}
-                        </div>
-
-                        {/* Actions: Star, Edit & Delete */}
-                        {editingTaskId !== task.id && (
-                          <div className="flex items-center gap-1 shrink-0">
-                            <button
-                              type="button"
-                              onClick={() => handleToggleTaskImportant(task.id)}
-                              className={`p-1.5 rounded-lg transition ${
-                                task.important
-                                  ? 'text-amber-500 bg-amber-50'
-                                  : 'text-slate-300 hover:text-slate-600 hover:bg-slate-100'
-                              }`}
-                              title={task.important ? 'Important' : 'Mark as important'}
-                            >
-                              <Star className={`w-4 h-4 ${task.important ? 'fill-amber-400' : ''}`} />
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => handleStartEdit(task)}
-                              className="p-1.5 rounded-lg text-slate-400 hover:text-[#0078d4] hover:bg-blue-50 transition"
-                              title="Edit task"
-                            >
-                              <Pencil className="w-3.5 h-3.5" />
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => handleDeleteTask(task.id)}
-                              className="p-1.5 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 transition"
-                              title="Delete task"
-                            >
-                              <Trash2 className="w-3.5 h-3.5" />
-                            </button>
-                          </div>
-                        )}
-                      </div>
-                    ))}
-
-                  {/* Completed Accordion Section (When viewing active tasks) */}
-                  {taskFilter !== 'completed' && filteredTasks.some((t) => t.completed) && (
-                    <div className="mt-5 pt-3 border-t border-slate-200">
-                      <button
-                        type="button"
-                        onClick={() => setIsCompletedCollapsed(!isCompletedCollapsed)}
-                        className="w-full flex items-center justify-between text-xs font-semibold text-slate-500 hover:text-slate-800 py-1.5 px-1 rounded-lg transition"
-                      >
-                        <span className="flex items-center gap-2">
-                          <CheckCircle2 className="w-4 h-4 text-emerald-500" />
-                          <span>Completed ({filteredTasks.filter((t) => t.completed).length})</span>
-                        </span>
-                        {isCompletedCollapsed ? (
-                          <ChevronDown className="w-4 h-4" />
-                        ) : (
-                          <ChevronUp className="w-4 h-4" />
-                        )}
-                      </button>
-
-                      {!isCompletedCollapsed && (
-                        <div className="mt-2 space-y-2">
-                          {filteredTasks
-                            .filter((t) => t.completed)
-                            .map((task) => (
-                              <div
-                                key={task.id}
-                                className="flex items-center justify-between gap-3 p-3 rounded-xl border border-slate-200 bg-white/70 opacity-60 hover:opacity-100 transition"
-                              >
-                                <div className="flex items-center gap-3 min-w-0 flex-1">
-                                  <button
-                                    type="button"
-                                    onClick={() => handleToggleTaskComplete(task.id)}
-                                    className="w-5 h-5 rounded-full bg-emerald-500 border-2 border-emerald-500 text-white flex items-center justify-center shrink-0"
-                                  >
-                                    <Check className="w-3 h-3 stroke-[3]" />
-                                  </button>
-                                  <span className="text-xs text-slate-500 line-through truncate font-normal">
-                                    {task.title}
-                                  </span>
-                                </div>
-                                <div className="flex items-center gap-1 shrink-0">
-                                  <button
-                                    type="button"
-                                    onClick={() => handleDeleteTask(task.id)}
-                                    className="p-1 rounded text-slate-400 hover:text-red-600 hover:bg-red-50 transition"
-                                    title="Delete completed task"
-                                  >
-                                    <Trash2 className="w-3.5 h-3.5" />
-                                  </button>
-                                </div>
-                              </div>
-                            ))}
-                        </div>
+                  <div className="pt-3 pb-3 border-y border-[#dfe3e8]/70">
+                    <div className="flex items-baseline gap-2">
+                      <span className="text-4xl font-bold text-[#315bdb]">
+                        {isAnnual ? '₹999' : '₹99'}
+                      </span>
+                      <span className="text-[14px] text-[#434654] font-medium">
+                        {isAnnual ? '/ year' : '/ month'}
+                      </span>
+                      {isAnnual && (
+                        <span className="text-[13px] text-slate-400 line-through ml-1">₹1,188</span>
                       )}
                     </div>
+                    <p className={`text-[12px] mt-1 ${isAnnual ? 'text-emerald-700 font-semibold' : 'text-[#515e80]'}`}>
+                      {isAnnual ? 'Only ~₹83/month • Billed yearly' : 'Billed monthly • Cancel anytime'}
+                    </p>
+                  </div>
+                  <ul className="space-y-3 text-[14px] text-[#181c20]">
+                    {BASIC_FEATURES.map((feat) => (
+                      <li key={feat} className="flex items-center gap-2.5">
+                        <Check className="w-4 h-4 text-[#315bdb] shrink-0" strokeWidth={2.5} />
+                        <span>{feat}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+                <a
+                  href="#contact"
+                  onClick={() =>
+                    setLeadForm((prev) => ({
+                      ...prev,
+                      mailboxCount: isAnnual
+                        ? 'Basic Yearly (1 - 5 Mailboxes) • ₹999/yr'
+                        : 'Basic Monthly (1 - 5 Mailboxes) • ₹99/mo',
+                    }))
+                  }
+                  className="mt-8 w-full py-3.5 rounded-xl bg-[#315bdb] text-white font-semibold text-center shadow-[0_0_12px_rgba(49,91,219,0.3)] hover:bg-[#274bb7] transition-all active:scale-[0.98]"
+                >
+                  Select Basic ({isAnnual ? '₹999/yr' : '₹99/mo'})
+                </a>
+              </div>
+
+              {/* Custom / Enterprise Plan */}
+              <div className="p-8 rounded-2xl bg-white shadow-sm border border-[#dfe3e8] flex flex-col justify-between hover:shadow-lg transition-all">
+                <div className="space-y-6">
+                  <div>
+                    <span className="font-mono text-[11px] text-[#434654] uppercase tracking-wider font-semibold">
+                      Custom Plan
+                    </span>
+                    <h3 className="text-[22px] text-[#181c20] font-bold mt-1">Organization &amp; Scale</h3>
+                    <p className="text-[14px] text-[#434654] mt-2 leading-relaxed">
+                      For growing businesses needing custom mailbox volume, admin controls, and priority SLA.
+                    </p>
+                  </div>
+                  <div className="pt-3 pb-3 border-y border-[#dfe3e8]/70">
+                    <div className="flex items-baseline gap-2">
+                      <span className="text-4xl font-bold text-[#181c20]">Custom</span>
+                      <span className="text-[14px] text-[#434654] font-medium">/ tailored quote</span>
+                    </div>
+                    <p className="text-[12px] text-[#515e80] mt-1">
+                      Flexible per-seat &amp; dedicated node pricing
+                    </p>
+                  </div>
+                  <ul className="space-y-3 text-[14px] text-[#181c20]">
+                    {CUSTOM_FEATURES.map((feat) => (
+                      <li key={feat} className="flex items-center gap-2.5">
+                        <Check className="w-4 h-4 text-[#315bdb] shrink-0" strokeWidth={2.5} />
+                        <span>{feat}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+                <a
+                  href="#contact"
+                  onClick={() =>
+                    setLeadForm((prev) => ({
+                      ...prev,
+                      mailboxCount: 'Custom Plan (25+ Mailboxes)',
+                    }))
+                  }
+                  className="mt-8 w-full py-3.5 rounded-xl bg-[#ebeef3] text-[#181c20] font-semibold text-center hover:bg-[#dfe3e8] transition-colors active:scale-[0.98]"
+                >
+                  Request Custom Quote
+                </a>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* ═══════════════════════════════════════════════════════════
+            10. FAQ SECTION (RADIX UI ACCORDION - 5 ESSENTIAL FAQS)
+        ═══════════════════════════════════════════════════════════ */}
+        <section id="faq" className="w-full py-24 px-6 lg:px-12 bg-white">
+          <div className="max-w-4xl mx-auto">
+            <div className="text-center max-w-2xl mx-auto mb-14">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#e8edff] text-[#0340c2] font-mono text-[11px] mb-2.5 font-bold border border-[#cad6ff]">
+                <span>HELP &amp; FREQUENTLY ASKED QUESTIONS</span>
+              </div>
+              <h2 className="text-3xl sm:text-4xl font-bold text-[#181c20] mb-3 tracking-tight">
+                Frequently Asked Questions
+              </h2>
+              <p className="text-[15.5px] text-[#515e80] leading-relaxed">
+                Everything you need to know about sovereign business mail hosting, custom domain DNS, and mailbox provisioning.
+              </p>
+            </div>
+
+            {/* Radix UI Animated Accordion Component */}
+            <Accordion.Root
+              type="single"
+              collapsible
+              defaultValue="faq-0"
+              className="w-full space-y-3.5 max-w-3xl mx-auto"
+            >
+              {FAQS.map((faq, i) => (
+                <Accordion.Item
+                  key={i}
+                  value={`faq-${i}`}
+                  className="rounded-2xl border border-slate-200/80 bg-[#f8fafc] hover:bg-[#f3f6fb] transition-all overflow-hidden data-[state=open]:bg-white data-[state=open]:border-[#315bdb]/40 data-[state=open]:shadow-md"
+                >
+                  <Accordion.Header className="flex">
+                    <Accordion.Trigger className="w-full p-5 sm:p-6 text-left flex items-center justify-between gap-4 text-[15.5px] font-semibold text-[#181c20] hover:text-[#315bdb] transition-colors cursor-pointer group">
+                      <div className="flex items-center gap-3.5">
+                        <span className="w-8 h-8 rounded-xl bg-[#e8edff] text-[#0340c2] text-[12px] font-mono font-bold flex items-center justify-center shrink-0 group-data-[state=open]:bg-[#315bdb] group-data-[state=open]:text-white transition-colors shadow-2xs">
+                          0{i + 1}
+                        </span>
+                        <span className="leading-snug">{faq.q}</span>
+                      </div>
+                      <ChevronDown
+                        className="w-4 h-4 text-slate-400 shrink-0 transition-transform duration-300 ease-out group-data-[state=open]:rotate-180 group-data-[state=open]:text-[#315bdb]"
+                        aria-hidden
+                      />
+                    </Accordion.Trigger>
+                  </Accordion.Header>
+                  <Accordion.Content className="px-5 sm:px-6 pb-6 pt-1 text-[14px] text-slate-600 leading-relaxed border-t border-slate-100 data-[state=open]:animate-in data-[state=closed]:animate-out duration-200">
+                    <div className="pl-11.5 text-[#434654] leading-relaxed">
+                      {faq.a}
+                    </div>
+                  </Accordion.Content>
+                </Accordion.Item>
+              ))}
+            </Accordion.Root>
+          </div>
+        </section>
+
+        {/* ═══════════════════════════════════════════════════════════
+            11. FINAL CALL TO ACTION (CTA) & ONBOARDING LEAD FORM
+        ═══════════════════════════════════════════════════════════ */}
+        <section id="get-started" className="w-full py-16 sm:py-24 px-4 sm:px-6 lg:px-12 bg-[#0D1B3A] text-white relative overflow-hidden scroll-mt-16">
+          <div id="contact" className="absolute -top-20" />
+          {/* Ambient Glows */}
+          <div className="absolute -top-24 left-1/4 w-96 h-96 bg-[#315bdb]/25 rounded-full blur-[120px] pointer-events-none" />
+          <div className="absolute -bottom-24 right-1/4 w-96 h-96 bg-[#c7006b]/20 rounded-full blur-[120px] pointer-events-none" />
+
+          <div className="max-w-4xl mx-auto text-center relative z-10 space-y-6">
+            <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#162B5E] text-[#dae2ff] font-mono text-[11px] border border-[#234185]">
+              <Mail className="w-3.5 h-3.5 text-[#315bdb]" />
+              <span>DEPLOY SOVEREIGN BUSINESS EMAIL</span>
+            </div>
+
+            <h2 className="text-2xl sm:text-4xl lg:text-[46px] text-white font-bold tracking-tight leading-tight px-2">
+              Give Your Business a Professional Email Identity.
+            </h2>
+
+            <p className="text-[15px] sm:text-[16px] text-slate-300 max-w-2xl mx-auto leading-relaxed px-2">
+              Bring your business communication together with FlutterFlirt Mail. Set up your custom domain in minutes and take full control of your team&apos;s correspondence.
+            </p>
+
+            {/* Interactive Lead / Setup Form Card */}
+            <div className="max-w-2xl mx-auto mt-6 p-4 sm:p-8 rounded-2xl bg-[#132347]/95 border border-[#234185] shadow-2xl backdrop-blur-xl text-left">
+              {leadSubmitted ? (
+                <div className="py-10 px-4 text-center space-y-4 animate-in fade-in zoom-in-95 duration-300">
+                  <div className="w-16 h-16 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-400 mx-auto flex items-center justify-center shadow-lg">
+                    <Check className="w-8 h-8 stroke-[3]" />
+                  </div>
+                  <h3 className="text-2xl font-bold text-white">Setup Request Received!</h3>
+                  <p className="text-[14.5px] text-slate-300 max-w-md mx-auto leading-relaxed">
+                    Thank you! Your mailbox onboarding details have been sent directly to our team at{' '}
+                    <span className="text-[#60a5fa] font-mono font-semibold">sumanqaj9876@gmail.com</span>.
+                  </p>
+                  <p className="text-[12.5px] text-slate-400">
+                    We will verify your domain DNS records and reach out to help you get your business mail live.
+                  </p>
+                  <button
+                    onClick={() => {
+                      setLeadSubmitted(false);
+                      setLeadForm({
+                        name: '',
+                        email: '',
+                        domain: '',
+                        phone: '',
+                        mailboxCount: 'Basic Yearly (1 - 5 Mailboxes) • ₹999/yr',
+                        message: '',
+                      });
+                    }}
+                    className="mt-4 px-6 py-2.5 rounded-xl bg-[#1f3a75] hover:bg-[#274bb7] text-white text-[13px] font-semibold transition-all cursor-pointer"
+                  >
+                    Submit Another Request
+                  </button>
+                </div>
+              ) : (
+                <form onSubmit={handleLeadSubmit} className="space-y-4">
+                  <div className="flex items-center justify-between pb-3 border-b border-[#234185]">
+                    <div>
+                      <h3 className="text-[17px] font-bold text-white">
+                        Get Started with Your Domain
+                      </h3>
+                      <p className="text-[12.5px] text-slate-300 mt-0.5">
+                        Fill in your details — setup request is sent straight to our team.
+                      </p>
+                    </div>
+                    <span className="text-[11px] font-mono font-semibold px-2.5 py-1 rounded-md bg-[#1f3a75] text-[#dae2ff] border border-[#2a4d9c]">
+                      Fast Setup
+                    </span>
+                  </div>
+
+                  {leadError && (
+                    <div className="p-3 rounded-lg bg-rose-500/15 border border-rose-500/30 text-rose-300 text-[13px] flex items-center gap-2">
+                      <XCircle className="w-4 h-4 shrink-0" />
+                      <span>{leadError}</span>
+                    </div>
                   )}
-                </>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    {/* Name */}
+                    <div>
+                      <label className="block text-[12px] font-semibold text-slate-300 mb-1.5">
+                        Full Name <span className="text-rose-400">*</span>
+                      </label>
+                      <input
+                        type="text"
+                        required
+                        value={leadForm.name}
+                        onChange={(e) => setLeadForm({ ...leadForm, name: e.target.value })}
+                        placeholder="Sarah Jenkins"
+                        className="w-full px-3.5 py-2.5 rounded-xl bg-[#0a152d] border border-[#234185] text-white placeholder-slate-500 text-[13.5px] focus:outline-hidden focus:border-[#315bdb] focus:ring-1 focus:ring-[#315bdb] transition-all"
+                      />
+                    </div>
+
+                    {/* Email */}
+                    <div>
+                      <label className="block text-[12px] font-semibold text-slate-300 mb-1.5">
+                        Work Email <span className="text-rose-400">*</span>
+                      </label>
+                      <input
+                        type="email"
+                        required
+                        value={leadForm.email}
+                        onChange={(e) => setLeadForm({ ...leadForm, email: e.target.value })}
+                        placeholder="sarah@company.com"
+                        className="w-full px-3.5 py-2.5 rounded-xl bg-[#0a152d] border border-[#234185] text-white placeholder-slate-500 text-[13.5px] focus:outline-hidden focus:border-[#315bdb] focus:ring-1 focus:ring-[#315bdb] transition-all"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    {/* Domain */}
+                    <div>
+                      <label className="block text-[12px] font-semibold text-slate-300 mb-1.5">
+                        Company Domain
+                      </label>
+                      <div className="relative">
+                        <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500 text-[13px] font-mono">@</span>
+                        <input
+                          type="text"
+                          value={leadForm.domain}
+                          onChange={(e) => setLeadForm({ ...leadForm, domain: e.target.value.replace(/^@/, '') })}
+                          placeholder="yourcompany.com"
+                          className="w-full pl-8 pr-3.5 py-2.5 rounded-xl bg-[#0a152d] border border-[#234185] text-white placeholder-slate-500 text-[13.5px] font-mono focus:outline-hidden focus:border-[#315bdb] focus:ring-1 focus:ring-[#315bdb] transition-all"
+                        />
+                      </div>
+                    </div>
+
+                    {/* Phone / WhatsApp */}
+                    <div>
+                      <label className="block text-[12px] font-semibold text-slate-300 mb-1.5">
+                        Phone / WhatsApp
+                      </label>
+                      <input
+                        type="tel"
+                        value={leadForm.phone}
+                        onChange={(e) => setLeadForm({ ...leadForm, phone: e.target.value })}
+                        placeholder="+91 98765 43210"
+                        className="w-full px-3.5 py-2.5 rounded-xl bg-[#0a152d] border border-[#234185] text-white placeholder-slate-500 text-[13.5px] focus:outline-hidden focus:border-[#315bdb] focus:ring-1 focus:ring-[#315bdb] transition-all"
+                      />
+                    </div>
+                  </div>
+
+                  {/* Mailbox Volume / Plan */}
+                  <div>
+                    <label className="block text-[12px] font-semibold text-slate-300 mb-1.5">
+                      Mailboxes Required / Preferred Plan
+                    </label>
+                    <select
+                      value={leadForm.mailboxCount}
+                      onChange={(e) => setLeadForm({ ...leadForm, mailboxCount: e.target.value })}
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-[#0a152d] border border-[#234185] text-white text-[13.5px] focus:outline-hidden focus:border-[#315bdb] focus:ring-1 focus:ring-[#315bdb] transition-all cursor-pointer"
+                    >
+                      <option value="Basic Monthly (1 - 5 Mailboxes) • ₹99/mo">Basic Monthly (1 – 5 Mailboxes) • ₹99/mo</option>
+                      <option value="Basic Yearly (1 - 5 Mailboxes) • ₹999/yr">Basic Yearly (1 – 5 Mailboxes) • ₹999/yr (Best Value)</option>
+                      <option value="Custom Plan (25+ Mailboxes)">Custom Plan (25+ Mailboxes) • Custom Quote</option>
+                    </select>
+                  </div>
+
+                  {/* Optional Message */}
+                  <div>
+                    <label className="block text-[12px] font-semibold text-slate-300 mb-1.5">
+                      Notes or Migration Questions <span className="text-slate-500 font-normal">(Optional)</span>
+                    </label>
+                    <textarea
+                      rows={2}
+                      value={leadForm.message}
+                      onChange={(e) => setLeadForm({ ...leadForm, message: e.target.value })}
+                      placeholder="e.g. Need help migrating 10 mailboxes from Google Workspace / cPanel."
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-[#0a152d] border border-[#234185] text-white placeholder-slate-500 text-[13px] resize-none focus:outline-hidden focus:border-[#315bdb] focus:ring-1 focus:ring-[#315bdb] transition-all"
+                    />
+                  </div>
+
+                  {/* Submit Button */}
+                  <button
+                    type="submit"
+                    disabled={leadLoading}
+                    className="w-full py-3.5 rounded-xl bg-[#315bdb] hover:bg-[#274bb7] disabled:opacity-60 text-white font-bold text-[14.5px] shadow-[0_0_20px_rgba(49,91,219,0.4)] transition-all active:scale-[0.99] flex items-center justify-center gap-2 cursor-pointer mt-2"
+                  >
+                    {leadLoading ? (
+                      <>
+                        <RefreshCw className="w-4 h-4 animate-spin" />
+                        <span>Sending Request to Deployment Team...</span>
+                      </>
+                    ) : (
+                      <>
+                        <span>Get Started with My Mailbox</span>
+                        <ArrowRight className="w-4 h-4" />
+                      </>
+                    )}
+                  </button>
+                </form>
               )}
             </div>
 
-            {/* Clean Modern Footer */}
-            <div className="px-6 py-3.5 bg-white border-t border-slate-200 flex items-center justify-between text-xs text-slate-500">
-              <span className="font-medium">
-                {tasks.filter((t) => t.completed).length} of {tasks.length} tasks completed
+            {/* Micro-Trust Signals */}
+            <div className="pt-2 flex flex-wrap items-center justify-center gap-4 text-slate-400 text-[12px]">
+              <span className="flex items-center gap-1.5">
+                <CreditCard className="w-4 h-4 text-[#dae2ff]" /> No credit card required for consultation
               </span>
-              <button
-                type="button"
-                onClick={() => {
-                  handleCancelEdit();
-                  setIsTaskPanelOpen(false);
-                }}
-                className="px-5 py-2 bg-[#0078d4] hover:bg-[#106ebe] text-white text-xs font-semibold rounded-lg transition active:scale-95 shadow-xs"
-              >
-                Done
-              </button>
+              <span>•</span>
+              <span className="flex items-center gap-1.5">
+                <Headphones className="w-4 h-4 text-emerald-400" /> Free domain DNS verification assistance
+              </span>
+            </div>
+          </div>
+        </section>
+
+      </main>
+
+      {/* ═══════════════════════════════════════════════════════════
+          FOOTER (RESPONSIVE 2-COL MOBILE / 4-COL DESKTOP)
+      ═══════════════════════════════════════════════════════════ */}
+      <footer className="w-full bg-[#0D1B3A] text-slate-300 border-t border-[#1F3A75] py-12 sm:py-16">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-12">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 sm:gap-10 pb-10 sm:pb-12 border-b border-[#1F3A75]">
+            {/* Brand Column (Left) */}
+            <div className="lg:col-span-4 flex flex-col gap-4">
+              <div className="flex items-center gap-2">
+                <img
+                  src="/logo-white.png"
+                  alt="FlutterFlirt Mail"
+                  className="h-8 w-auto object-contain"
+                />
+              </div>
+              <p className="text-[13px] text-slate-400 leading-relaxed max-w-sm">
+                Professional business email hosting and centralized management for modern teams by FlutterFlirt Private Limited.
+              </p>
+              <div className="flex items-center gap-2.5 pt-1">
+                <a
+                  href="https://www.linkedin.com/company/flutterflirt/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="w-8 h-8 rounded-lg bg-[#162B5E] border border-[#1F3A75] flex items-center justify-center text-slate-300 hover:text-white hover:border-[#315bdb] transition-colors"
+                  aria-label="LinkedIn"
+                >
+                  <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z" />
+                  </svg>
+                </a>
+                <Link
+                  href="/docs"
+                  className="w-8 h-8 rounded-lg bg-[#162B5E] border border-[#1F3A75] flex items-center justify-center text-slate-300 hover:text-white hover:border-[#315bdb] transition-colors"
+                  aria-label="Documentation"
+                >
+                  <FileText className="w-4 h-4" />
+                </Link>
+                <a
+                  href="https://www.instagram.com/official.flutterflirt/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="w-8 h-8 rounded-lg bg-[#162B5E] border border-[#1F3A75] flex items-center justify-center text-slate-300 hover:text-white hover:border-[#315bdb] transition-colors"
+                  aria-label="Instagram"
+                >
+                  <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M7.8 2h8.4C19.4 2 22 4.6 22 7.8v8.4a5.8 5.8 0 0 1-5.8 5.8H7.8C4.6 22 2 19.4 2 16.2V7.8A5.8 5.8 0 0 1 7.8 2m-.2 2A3.6 3.6 0 0 0 4 7.6v8.8C4 18.39 5.61 20 7.6 20h8.8a3.6 3.6 0 0 0 3.6-3.6V7.6C20 5.61 18.39 4 16.4 4H7.6m9.65 1.5a1.25 1.25 0 0 1 1.25 1.25A1.25 1.25 0 0 1 17.25 8 1.25 1.25 0 0 1 16 6.75a1.25 1.25 0 0 1 1.25-1.25M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3z" />
+                  </svg>
+                </a>
+                <a
+                  href="mailto:info@flutterflirt.com"
+                  className="w-8 h-8 rounded-lg bg-[#162B5E] border border-[#1F3A75] flex items-center justify-center text-slate-300 hover:text-white hover:border-[#315bdb] transition-colors"
+                  aria-label="Email Us"
+                >
+                  <Mail className="w-4 h-4" />
+                </a>
+              </div>
+            </div>
+
+            {/* 4 Navigation Categories in a clean 2-column grid on mobile, 4-column on md+ */}
+            <div className="lg:col-span-8 grid grid-cols-2 sm:grid-cols-4 gap-6 sm:gap-8">
+              {/* Product */}
+              <div className="flex flex-col gap-2.5">
+                <h4 className="font-mono text-[11px] text-white uppercase tracking-wider font-bold">Product</h4>
+                <ul className="flex flex-col gap-2 text-[13px]">
+                  <li><Link href="/webmail" className="text-slate-400 hover:text-white transition-colors">Webmail</Link></li>
+                  <li><a href="#features" className="text-slate-400 hover:text-white transition-colors">Features</a></li>
+                  <li><a href="#security" className="text-slate-400 hover:text-white transition-colors">Security</a></li>
+                  <li><a href="#pricing" className="text-slate-400 hover:text-white transition-colors">Pricing</a></li>
+                </ul>
+              </div>
+
+              {/* Company */}
+              <div className="flex flex-col gap-2.5">
+                <h4 className="font-mono text-[11px] text-white uppercase tracking-wider font-bold">Company</h4>
+                <ul className="flex flex-col gap-2 text-[13px]">
+                  <li><a href="#showcase" className="text-slate-400 hover:text-white transition-colors">About Us</a></li>
+                  <li><a href="#get-started" className="text-slate-400 hover:text-white transition-colors">Contact</a></li>
+                  <li><a href="mailto:info@flutterflirt.com" className="text-slate-400 hover:text-white transition-colors">Support</a></li>
+                </ul>
+              </div>
+
+              {/* Resources */}
+              <div className="flex flex-col gap-2.5">
+                <h4 className="font-mono text-[11px] text-white uppercase tracking-wider font-bold">Resources</h4>
+                <ul className="flex flex-col gap-2 text-[13px]">
+                  <li><Link href="/docs" className="text-slate-400 hover:text-white transition-colors">Documentation</Link></li>
+                  <li><a href="#faq" className="text-slate-400 hover:text-white transition-colors">FAQ</a></li>
+                  <li><Link href="/docs#imap-smtp" className="text-slate-400 hover:text-white transition-colors">IMAP / SMTP</Link></li>
+                </ul>
+              </div>
+
+              {/* Legal */}
+              <div className="flex flex-col gap-2.5">
+                <h4 className="font-mono text-[11px] text-white uppercase tracking-wider font-bold">Legal</h4>
+                <ul className="flex flex-col gap-2 text-[13px]">
+                  <li><Link href="/privacy-policy" className="text-slate-400 hover:text-white transition-colors">Privacy Policy</Link></li>
+                  <li><Link href="/terms" className="text-slate-400 hover:text-white transition-colors">Terms of Service</Link></li>
+                  <li><Link href="/compliance" className="text-slate-400 hover:text-white transition-colors">Compliance</Link></li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          {/* Bottom Sub-bar */}
+          <div className="pt-6 sm:pt-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-[11.5px] text-slate-400 font-mono text-center sm:text-left">
+            <p>
+              © {new Date().getFullYear()} FlutterFlirt Private Limited. All rights reserved.
+            </p>
+            <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-4 text-slate-400">
+              <span className="flex items-center gap-1.5 text-emerald-400 font-semibold">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" /> Encrypted IMAP &amp; SMTP
+              </span>
+              <span>•</span>
+              <span>TLS 1.3 Strict</span>
+              <span>•</span>
+              <span>SPF • DKIM • DMARC</span>
             </div>
           </div>
         </div>
-      )}
+      </footer>
 
-      {/* 7. Universal Clean Toast (Zero window.alert) */}
-      {toast && (
-        <div className="fixed bottom-6 right-6 z-50 flex items-center gap-3 px-4 py-3 bg-[#202124] text-white text-xs font-medium rounded-xl shadow-2xl animate-in slide-in-from-bottom duration-200 border border-white/10">
-          {toast.type === 'success' && <CheckCircle className="w-4 h-4 text-[#34a853] shrink-0" />}
-          {toast.type === 'error' && <AlertOctagon className="w-4 h-4 text-[#ea4335] shrink-0" />}
-          {toast.type === 'info' && <ShieldCheck className="w-4 h-4 text-[#4285f4] shrink-0" />}
-          <span>{toast.message}</span>
-          <button
-            type="button"
-            onClick={() => setToast(null)}
-            className="ml-2 text-white/60 hover:text-white transition p-0.5"
-          >
-            <X className="w-3.5 h-3.5" />
-          </button>
-        </div>
-      )}
-
-      {/* Success Sent Toast */}
-      {composeSentToast && (
-        <div className="fixed bottom-6 right-6 z-50 bg-[#202124] text-white px-4 py-3 rounded-xl shadow-2xl flex items-center gap-2.5 text-xs font-semibold animate-in slide-in-from-bottom duration-200 border border-white/10">
-          <CheckCircle className="w-4 h-4 text-emerald-400" />
-          <span>Message sent successfully!</span>
-        </div>
-      )}
     </div>
   );
 }

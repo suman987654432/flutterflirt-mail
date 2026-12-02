@@ -151,7 +151,7 @@ export default function AdminConsolePage() {
       localStorage.setItem('ffmail_token', activeToken);
       localStorage.setItem('ffmail_user_email', activeEmail);
     }
-    window.location.href = '/';
+    window.location.href = '/webmail';
   };
 
   // Fetch real data from backend
@@ -546,7 +546,7 @@ export default function AdminConsolePage() {
           </form>
 
           <div className="text-center pt-2">
-            <Link href="/" className="text-xs text-slate-400 hover:text-white transition inline-flex items-center justify-center gap-1.5">
+            <Link href="/webmail" className="text-xs text-slate-400 hover:text-white transition inline-flex items-center justify-center gap-1.5">
               <ArrowLeft className="w-3.5 h-3.5" />
               <span>Back to Webmail</span>
             </Link>

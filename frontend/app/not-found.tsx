@@ -7,13 +7,13 @@ export default function NotFound() {
       <p className="text-slate-600 mb-6 font-medium">Page not found</p>
       <div className="flex gap-4">
         <Link
-          href="/"
+          href="/webmail"
           className="px-5 py-2.5 rounded-lg bg-[#0078d4] text-white font-bold text-sm hover:bg-[#106ebe] transition-colors"
         >
           Open Webmail
         </Link>
         <Link
-          href="/landing"
+          href="/"
           className="px-5 py-2.5 rounded-lg border border-slate-300 bg-white text-slate-700 font-semibold text-sm hover:bg-slate-50 transition-colors"
         >
           View Landing Page

@@ -2,8 +2,36 @@ import './globals.css';
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: 'FlutterFlirt Mail — Private Sovereign Business Email & Admin Console',
-  description: 'Enterprise-grade self-hosted business email platform with Outlook 365 ergonomics, automated SPF/DKIM deliverability, and multi-tenant management.',
+  metadataBase: new URL('https://flutterflirtmail.com'),
+  title: 'FlutterFlirt Mail — Private Business Email for Your Custom Domain',
+  description:
+    'Ad-free, private business email hosting for your custom domain with fast webmail, encrypted IMAP/SMTP sync, and SPF, DKIM & DMARC authentication.',
+  icons: {
+    icon: '/metalogo.png',
+    shortcut: '/metalogo.png',
+    apple: '/metalogo.png',
+  },
+  openGraph: {
+    title: 'FlutterFlirt Mail — Private Business Email for Your Custom Domain',
+    description:
+      'Ad-free, private business email hosting for your custom domain with fast webmail, encrypted IMAP/SMTP sync, and SPF, DKIM & DMARC authentication.',
+    url: 'https://flutterflirtmail.com',
+    siteName: 'FlutterFlirt Mail',
+    images: [
+      {
+        url: '/metalogo.png',
+        alt: 'FlutterFlirt Mail Logo',
+      },
+    ],
+    type: 'website',
+  },
+  twitter: {
+    card: 'summary',
+    title: 'FlutterFlirt Mail — Private Business Email for Your Custom Domain',
+    description:
+      'Ad-free, private business email hosting for your custom domain with fast webmail, encrypted IMAP/SMTP sync, and SPF, DKIM & DMARC authentication.',
+    images: ['/metalogo.png'],
+  },
 };
 
 export default function RootLayout({
@@ -19,4 +47,3 @@ export default function RootLayout({
     </html>
   );
 }
-
