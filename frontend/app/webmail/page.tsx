@@ -753,7 +753,7 @@ export default function WebmailPage() {
         localStorage.setItem('ffmail_admin_token', authToken);
         localStorage.setItem('ffmail_admin_email', email);
         const domain = email.split('@')[1];
-        const assignedRole = data.user?.role || (domain === 'codeaddabot.in' || domain === 'flutterflirt.com' ? 'superadmin' : 'domain_admin');
+        const assignedRole = data.user?.role || (domain === 'codeaddabot.in' || domain === 'flutterflirt.com' || domain === 'flutterflirtmail.com' ? 'superadmin' : 'domain_admin');
         localStorage.setItem('ffmail_admin_role', assignedRole);
       }
 
@@ -821,7 +821,7 @@ export default function WebmailPage() {
       localStorage.setItem('ffmail_admin_email', activeEmail);
       if (activeEmail.startsWith('admin@')) {
         const domain = activeEmail.split('@')[1];
-        const assignedRole = (domain === 'codeaddabot.in' || domain === 'flutterflirt.com') ? 'superadmin' : 'domain_admin';
+        const assignedRole = (domain === 'codeaddabot.in' || domain === 'flutterflirt.com' || domain === 'flutterflirtmail.com') ? 'superadmin' : 'domain_admin';
         localStorage.setItem('ffmail_admin_role', assignedRole);
       }
     }

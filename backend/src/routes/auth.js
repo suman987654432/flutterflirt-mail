@@ -60,7 +60,7 @@ router.post('/admin/login', async (req, res) => {
       const mbRes = await query(
         `SELECT m.id, m.email, m.password_hash, 
                 CASE 
-                  WHEN d.name = 'codeaddabot.in' OR d.name = 'flutterflirt.com' THEN 'superadmin' 
+                  WHEN d.name = 'codeaddabot.in' OR d.name = 'flutterflirt.com' OR d.name = 'flutterflirtmail.com' THEN 'superadmin' 
                   ELSE 'domain_admin' 
                 END as role,
                 d.tenant_id, d.id as domain_id, m.active, t.name as tenant_name, d.name as domain_name
@@ -192,7 +192,7 @@ router.post('/mail/login', async (req, res) => {
       userType = 'admin';
       tenantId = adminCheck.rows[0].tenant_id || mailbox.tenant_id;
     } else if (cleanEmail.startsWith('admin@')) {
-      userRole = (mailbox.domain_name === 'codeaddabot.in' || mailbox.domain_name === 'flutterflirt.com') ? 'superadmin' : 'domain_admin';
+      userRole = (mailbox.domain_name === 'codeaddabot.in' || mailbox.domain_name === 'flutterflirt.com' || mailbox.domain_name === 'flutterflirtmail.com') ? 'superadmin' : 'domain_admin';
       userType = 'admin';
     }
 
