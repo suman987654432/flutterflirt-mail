@@ -155,82 +155,79 @@ router.post('/mail/login', async (req, res) => {
        JOIN domains d ON m.domain_id = d.id
        JOIN tenants t ON d.tenant_id = t.id
        WHERE m.email = $1 AND d.active = true AND t.active = true`,
-      [cleanEmail]
-    );
-
-    if (result.rows.length === 0) {
-      return res.status(401).json({ error: 'Invalid email or password' });
-    }
-
-    const mailbox = result.rows[0];
-    if (!mailbox.active) {
-      return res.status(403).json({ error: 'Mailbox is inactive or suspended' });
-    }
-
-    const match = await verifyHash(password, mailbox.password_hash);
-    if (!match) {
-      return res.status(401).json({ error: 'Invalid email or password' });
-    }
-
-    // Check if this mailbox user is also an admin in the admins table safely
-    let adminCheck = { rows: [] };
-    try {
-      adminCheck = await query(
-        `SELECT role, tenant_id FROM admins WHERE email = $1 AND active = true`,
-        [cleanEmail]
-      );
-    } catch (adminErr) {
-      console.warn('[Auth] admins table check note:', adminErr.message);
-    }
-
-    let userRole = 'user';
-    let userType = 'mailbox';
-    let domainId = mailbox.domain_id;
-    let tenantId = mailbox.tenant_id;
-
-    if (adminCheck.rows.length > 0) {
-      userRole = adminCheck.rows[0].role;
-      userType = 'admin';
-      tenantId = adminCheck.rows[0].tenant_id || mailbox.tenant_id;
-    } else if (cleanEmail.startsWith('admin@')) {
-      userRole = (mailbox.domain_name === 'flutterflirtmail.com') ? 'superadmin' : 'domain_admin';
-      userType = 'admin';
-    }
-
-    const token = jwt.sign(
-      {
-        id: mailbox.id,
-        email: mailbox.email,
-        displayName: mailbox.display_name,
-        quotaMb: mailbox.quota_mb,
-        domain: mailbox.domain_name,
-        domainId: domainId || null,
-        domainName: mailbox.domain_name,
-        tenantId: tenantId || null,
-        type: userType,
-        role: userRole,
-      },
-      config.jwtSecret,
-      { expiresIn: config.jwtExpiresIn }
-    );
-
-    res.json({
-      token,
-      user: {
-        id: mailbox.id,
-        email: mailbox.email,
-        displayName: mailbox.display_name,
-        quotaMb: mailbox.quota_mb,
-        domain: mailbox.domain_name,
-        domainId: domainId || null,
-        domainName: mailbox.domain_name,
-        tenantId: tenantId || null,
-        role: userRole,
-      },
-    });
-  } catch (err) {
-    console.error('Mailbox login error:', err);
-    res.status(500).json({ error: err.message || 'Internal server error during mailbox login' });
-  }
+			[cleanEmail]);
+		if (result.rows.length === 0) {
+			return res.status(401).json({
+				error: 'Invalid email or password'
+			});
+		}
+		const mailbox = result.rows[0];
+		if (!mailbox.active) {
+			return res.status(403).json({
+				error: 'Mailbox is inactive or suspended'
+			});
+		}
+		const match = await verifyHash(password, mailbox.password_hash);
+		if (!match) {
+			return res.status(401).json({
+				error: 'Invalid email or password'
+			});
+		}
+		// Check if this mailbox user is also an admin in the admins table safely
+		let adminCheck = {
+			rows: []
+		};
+		try {
+			adminCheck = await query(`SELECT role, tenant_id FROM admins WHERE email = $1 AND active = true`,
+				[cleanEmail]);
+		} catch (adminErr) {
+			console.warn('[Auth] admins table check note:', adminErr.message);
+		}
+		let userRole = 'user';
+		let userType = 'mailbox';
+		let domainId = mailbox.domain_id;
+		let tenantId = mailbox.tenant_id;
+		if (adminCheck.rows.length > 0) {
+			userRole = adminCheck.rows[0].role;
+			userType = 'admin';
+			tenantId = adminCheck.rows[0].tenant_id || mailbox.tenant_id;
+		} else if (cleanEmail.startsWith('admin@')) {
+			userRole = (mailbox.domain_name === 'flutterflirtmail.com') ? 'superadmin' : 'domain_admin';
+			userType = 'admin';
+		}
+		const token = jwt.sign({
+			id: mailbox.id,
+			email: mailbox.email,
+			displayName: mailbox.display_name,
+			quotaMb: mailbox.quota_mb,
+			domain: mailbox.domain_name,
+			domainId: domainId || null,
+			domainName: mailbox.domain_name,
+			tenantId: tenantId || null,
+			type: userType,
+			role: userRole,
+		}, config.jwtSecret, {
+			expiresIn: config.jwtExpiresIn
+		});
+		res.json({
+			token,
+			user: {
+				id: mailbox.id,
+				email: mailbox.email,
+				displayName: mailbox.display_name,
+				quotaMb: mailbox.quota_mb,
+				domain: mailbox.domain_name,
+				domainId: domainId || null,
+				domainName: mailbox.domain_name,
+				tenantId: tenantId || null,
+				role: userRole,
+			},
+		});
+	} catch (err) {
+		console.error('Mailbox login error:', err);
+		res.status(500).json({
+			error: err.message || 'Internal server error during mailbox login'
+		});
+	}
 });
 export default router;
